@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 저장소 성격
 
-FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아직 애플리케이션 코드, 빌드·린트·테스트 설정이 없다. 지금은 명세 우선(intent → spec → plan) 문서만 있다. 제품은 2년차 빅테크 개발자 "크리스"가 멘토를 찾고, 상담을 예약하고, 상담 뒤 실행 목표를 관리하는 멘토링 서비스다.
+FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 명세 우선(intent → spec → plan) 문서로 스토리를 정하고, 승인된 plan.md대로 구현한다. US 1-1(조건으로 멘토 찾기)까지 구현했다. 제품은 2년차 빅테크 개발자 "크리스"가 멘토를 찾고, 상담을 예약하고, 상담 뒤 실행 목표를 관리하는 멘토링 서비스다.
 
 ## 구조와 흐름
 
@@ -16,6 +16,9 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아�
 - 순서: intent.md → spec.md → (사람이 spec 승인) → plan.md → 구현. plan.md는 spec.md가 승인된 뒤에만 쓴다.
 - `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서는 강의용 `mock-data.md`(이 저장소에는 없음)와 같아야 한다. 그래야 US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않는다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
 - `prompt/ch03.md`: 강의에서 쓰는 프롬프트와 아래 규약의 원문이다.
+- `src/`: 앱 코드다. `src/data/`에 목 데이터를, `src/<도메인>/`에 DOM과 분리한 로직을, `src/pages/`에 화면을 둔다.
+- `tests/e2e/US-n-m.spec.ts`: 스토리별 Playwright 인수 테스트를 둔다.
+- `tests/unit/`: 단위 테스트(`*.test.ts`)는 모두 여기에 둔다. `src/` 옆에 두지 않는다.
 - `docs/adr/`: 저장소 전체에 걸친 결정을 ADR로 둔다. 스택은 `docs/adr/0001-frontend-stack.md`(Vite + 바닐라 TypeScript)를 따른다. 스택을 바꾸려면 새 ADR을 먼저 쓰고 확인받는다.
 
 ## 작업 순서 규약
@@ -52,7 +55,10 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아�
 ## 명령
 
 - `npm run check:ac`: `scripts/check-ac.mjs`가 모든 spec.md의 `### AC-k`마다 `tests/`에 `// AC: US-n-m/AC-k` 주석이 있는지 확인한다.
-- `npm test`: Playwright 인수 테스트(`tests/e2e/US-n-m.spec.ts`)를 실행한다. 처음에는 `npx playwright install chromium`으로 브라우저를 설치한다.
-- 테스트 하나만 실행: `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1"`
-- 앱은 아직 없다. 테스트는 `BASE_URL`(기본 `http://localhost:3000`)의 `/mentors`를 연다. 앱을 만들면 `playwright.config.ts`에 `webServer`를 추가한다.
+- `npm run dev`: Vite 개발 서버를 `http://localhost:3000`에 띄운다. 멘토 찾기 화면은 `/mentors`다.
+- `npm test`: 단위 테스트(`vitest run`)를 실행한 뒤 인수 테스트(`playwright test`)를 실행한다. 처음에는 `npx playwright install chromium`으로 브라우저를 설치한다.
+- `npm run test:unit` · `npm run test:e2e`: 단위 테스트와 인수 테스트를 따로 실행한다.
+- `npm run typecheck`: `tsc`로 타입을 검사한다.
+- 인수 테스트 하나만 실행: `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1"`
+- 인수 테스트는 `playwright.config.ts`의 `webServer`가 개발 서버를 직접 띄운다. `BASE_URL`을 주면 개발 서버를 띄우지 않고 그 주소의 앱을 테스트한다.
 - 인수 테스트는 마크업에 묶이지 않도록 라벨(`getByLabel('경력')` 같은 네이티브 `<select>`), 버튼 이름, 화면 문구, `data-testid`(`mentor-card`, `filter-summary`)로 요소를 찾는다.
