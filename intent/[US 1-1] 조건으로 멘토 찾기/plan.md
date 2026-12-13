@@ -29,7 +29,7 @@
 | T4 | 결과 없음 화면과 필터 초기화 · `data-testid="filter-summary"` 요약은 "전체"가 아닌 필터만 보인다 | `src/pages/mentor-search.ts` | `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-3\|AC-6"` 통과 · `npm test` 전체 통과 | 대기 |
 
 ## 결정
-- 스택은 Vite + 바닐라 TypeScript로 하고, 단위 테스트는 Vitest로 한다. UI 프레임워크를 쓰지 않는다. 화면 하나와 목 데이터만 있으므로 서버와 라우터를 두지 않는다. Vite 개발 서버는 모든 경로에 `index.html`을 주므로 `/mentors`가 열린다.
+- 스택은 Vite + 바닐라 TypeScript로 하고, 단위 테스트는 Vitest로 한다. UI 프레임워크를 쓰지 않는다. 화면 하나와 목 데이터만 있으므로 서버와 라우터를 두지 않는다. Vite 개발 서버는 모든 경로에 `index.html`을 주므로 `/mentors`가 열린다. ([ADR 0001](../../docs/adr/0001-frontend-stack.md))
 - 화면은 DOM API로 직접 그린다. 필터 상태를 객체 하나에 두고, 상태가 바뀌면 렌더 함수가 결과 영역을 다시 그린다. 필터 로직(`filter.ts`)은 DOM과 분리해 단위 테스트한다.
 - Vite 개발 서버 포트를 3000으로 맞춰 `playwright.config.ts`의 `baseURL`과 같게 한다.
 - `npm test`는 `vitest run`과 `playwright test`를 차례로 실행한다. DoD의 "단위 테스트와 함께 실행"을 명령 하나로 지키기 위해서다.

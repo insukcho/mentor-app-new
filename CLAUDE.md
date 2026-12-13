@@ -16,6 +16,7 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아�
 - 순서: intent.md → spec.md → (사람이 spec 승인) → plan.md → 구현. plan.md는 spec.md가 승인된 뒤에만 쓴다.
 - `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서는 강의용 `mock-data.md`(이 저장소에는 없음)와 같아야 한다. 그래야 US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않는다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
 - `prompt/ch03.md`: 강의에서 쓰는 프롬프트와 아래 규약의 원문이다.
+- `docs/adr/`: 저장소 전체에 걸친 결정을 ADR로 둔다. 스택은 `docs/adr/0001-frontend-stack.md`(Vite + 바닐라 TypeScript)를 따른다. 스택을 바꾸려면 새 ADR을 먼저 쓰고 확인받는다.
 
 ## 작업 순서 규약
 
