@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 
 // 포트를 playwright.config.ts의 baseURL(http://localhost:3000)과 맞춘다.
@@ -5,4 +6,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   server: { port: 3000, strictPort: true },
   preview: { port: 3000, strictPort: true },
+  // 단위 테스트는 tests/unit/ 밑에만 둔다. tests/e2e/는 Playwright가 읽는다.
+  test: { include: ['tests/unit/**/*.test.ts'] },
 });

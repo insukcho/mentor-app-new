@@ -23,8 +23,8 @@
 | 태스크 | 할 일 | 바뀌는 파일 | 확인 방법 | 상태 |
 | :-- | :-- | :-- | :-- | :-- |
 | T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `check:ac` 스크립트 | `tests/e2e/US-1-1.spec.ts` · `scripts/check-ac.mjs` · `package.json` · `playwright.config.ts` | `npm run check:ac` 통과 · `npx playwright test` 실패 | 완료 |
-| T1 | 앱 뼈대와 멘토 데이터 · `mock-data-dev.md`의 `mentors` 9명을 그대로 옮긴다 · 크리스의 시간대 UTC+9 | `vite.config.ts` · `index.html` · `src/main.ts` · `src/data/mentors.ts` · `playwright.config.ts`(`webServer`) | `npm run dev`로 `/mentors`가 열린다 | 완료(미커밋) |
-| T2 | 필터 로직과 단위 테스트 · 선택지를 데이터에서 뽑는다 · "전체"는 거르지 않는다 · 시차는 절댓값이고 경계를 포함한다 · 국가 코드를 한글 이름으로 바꾼다 | `src/mentors/filter.ts` · `src/mentors/filter.test.ts` | `npx vitest run src/mentors` 통과 | 대기 |
+| T1 | 앱 뼈대와 멘토 데이터 · `mock-data-dev.md`의 `mentors` 9명을 그대로 옮긴다 · 크리스의 시간대 UTC+9 | `vite.config.ts` · `index.html` · `src/main.ts` · `src/data/mentors.ts` · `playwright.config.ts`(`webServer`) | `npm run dev`로 `/mentors`가 열린다 | 완료 |
+| T2 | 필터 로직과 단위 테스트 · 선택지를 데이터에서 뽑는다 · "전체"는 거르지 않는다 · 시차는 절댓값이고 경계를 포함한다 · 국가 코드를 한글 이름으로 바꾼다 | `src/mentors/filter.ts` · `tests/unit/mentors/filter.test.ts` · `vite.config.ts`(Vitest `include`) · `package.json` | `npx vitest run` 통과 | 완료(미커밋) |
 | T3 | 멘토 찾기 화면 · 라벨이 붙은 `<select>` 4개 · [필터 적용] · "조건에 맞는 멘토 N명" · `data-testid="mentor-card"` 카드 | `src/pages/mentor-search.ts` | `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1\|AC-2\|AC-4\|AC-5"` 통과 | 대기 |
 | T4 | 결과 없음 화면과 필터 초기화 · `data-testid="filter-summary"` 요약은 "전체"가 아닌 필터만 보인다 | `src/pages/mentor-search.ts` | `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-3\|AC-6"` 통과 · `npm test` 전체 통과 | 대기 |
 
@@ -32,6 +32,7 @@
 - 스택은 Vite + 바닐라 TypeScript로 하고, 단위 테스트는 Vitest로 한다. UI 프레임워크를 쓰지 않는다. 화면 하나와 목 데이터만 있으므로 서버와 라우터를 두지 않는다. Vite 개발 서버는 모든 경로에 `index.html`을 주므로 `/mentors`가 열린다. ([ADR 0001](../../docs/adr/0001-frontend-stack.md))
 - 화면은 DOM API로 직접 그린다. 필터 상태를 객체 하나에 두고, 상태가 바뀌면 렌더 함수가 결과 영역을 다시 그린다. 필터 로직(`filter.ts`)은 DOM과 분리해 단위 테스트한다.
 - Vite 개발 서버 포트를 3000으로 맞춰 `playwright.config.ts`의 `baseURL`과 같게 한다.
+- 단위 테스트는 모두 `tests/unit/` 밑에 둔다. Vitest는 `tests/unit/**/*.test.ts`만 읽고, Playwright는 `tests/e2e/`만 읽는다.
 - `npm test`는 `vitest run`과 `playwright test`를 차례로 실행한다. DoD의 "단위 테스트와 함께 실행"을 명령 하나로 지키기 위해서다.
 - T0은 plan.md보다 먼저 진행했다. 이후 스토리는 plan.md를 먼저 쓰고 확인을 받은 뒤 T0부터 진행한다.
 
