@@ -22,8 +22,8 @@
 ## 태스크
 | 태스크 | 할 일 | 바뀌는 파일 | 확인 방법 | 상태 |
 | :-- | :-- | :-- | :-- | :-- |
-| T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `check:ac` 스크립트 | `tests/e2e/US-1-1.spec.ts` · `scripts/check-ac.mjs` · `package.json` · `playwright.config.ts` | `npm run check:ac` 통과 · `npx playwright test` 실패 | 완료(미커밋) |
-| T1 | 앱 뼈대와 멘토 데이터 · `mock-data-dev.md`의 `mentors` 9명을 그대로 옮긴다 · 크리스의 시간대 UTC+9 | `vite.config.ts` · `index.html` · `src/main.ts` · `src/data/mentors.ts` · `playwright.config.ts`(`webServer`) | `npm run dev`로 `/mentors`가 열린다 | 대기 |
+| T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `check:ac` 스크립트 | `tests/e2e/US-1-1.spec.ts` · `scripts/check-ac.mjs` · `package.json` · `playwright.config.ts` | `npm run check:ac` 통과 · `npx playwright test` 실패 | 완료 |
+| T1 | 앱 뼈대와 멘토 데이터 · `mock-data-dev.md`의 `mentors` 9명을 그대로 옮긴다 · 크리스의 시간대 UTC+9 | `vite.config.ts` · `index.html` · `src/main.ts` · `src/data/mentors.ts` · `playwright.config.ts`(`webServer`) | `npm run dev`로 `/mentors`가 열린다 | 완료(미커밋) |
 | T2 | 필터 로직과 단위 테스트 · 선택지를 데이터에서 뽑는다 · "전체"는 거르지 않는다 · 시차는 절댓값이고 경계를 포함한다 · 국가 코드를 한글 이름으로 바꾼다 | `src/mentors/filter.ts` · `src/mentors/filter.test.ts` | `npx vitest run src/mentors` 통과 | 대기 |
 | T3 | 멘토 찾기 화면 · 라벨이 붙은 `<select>` 4개 · [필터 적용] · "조건에 맞는 멘토 N명" · `data-testid="mentor-card"` 카드 | `src/pages/mentor-search.ts` | `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1\|AC-2\|AC-4\|AC-5"` 통과 | 대기 |
 | T4 | 결과 없음 화면과 필터 초기화 · `data-testid="filter-summary"` 요약은 "전체"가 아닌 필터만 보인다 | `src/pages/mentor-search.ts` | `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-3\|AC-6"` 통과 · `npm test` 전체 통과 | 대기 |
