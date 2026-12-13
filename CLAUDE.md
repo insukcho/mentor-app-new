@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 저장소 성격
+
+FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아직 애플리케이션 코드, 빌드·린트·테스트 설정이 없다. 지금은 명세 우선(intent → spec → plan) 문서만 있다. 제품은 2년차 빅테크 개발자 "크리스"가 멘토를 찾고, 상담을 예약하고, 상담 뒤 실행 목표를 관리하는 멘토링 서비스다.
+
+## 구조와 흐름
+
+- `intent/persona.png`, `intent/storyboard.png`: 모든 intent.md의 근거 자료다. 스토리보드는 장면 번호(예: 장면 03)로 인용한다.
+- `intent/[US n-m] 제목/`: 스토리마다 폴더 하나를 둔다. 현재 `userstory.md`와 `wireframes/*.png`가 있다. 여기에 `intent.md`, `spec.md`, `plan.md`를 더한다. 폴더 이름이 기준이다. 문서의 `**Story**` 줄에 폴더 이름을 그대로 적는다.
+  - US 1-x: 멘토 검색, 프로필, 예약, 사전 질문지
+  - US 2-x: 실행 목표, 오늘의 목표, 알림, 성장 회고
+- `intent/_template/`: `intent.md`(문제·기대 결과·제약·범위 밖·열린 질문), `spec.md`(User Story·Given/When/Then AC·와이어프레임 연결), `plan.md`(AC→태스크 표, 태스크 하나에 커밋 하나). 템플릿 안의 HTML 주석 안내는 내용을 다 쓴 뒤 지운다.
+- 순서: intent.md → spec.md → (사람이 spec 승인) → plan.md → 구현. plan.md는 spec.md가 승인된 뒤에만 쓴다.
+- `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서는 강의용 `mock-data.md`(이 저장소에는 없음)와 같아야 한다. 그래야 US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않는다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
+- `prompt/ch03.md`: 강의에서 쓰는 프롬프트와 아래 규약의 원문이다.
+
+## 문서 규약 (prompt/ch03.md)
+
+- intent.md는 페르소나와 스토리보드에 근거가 있는 문장만 쓴다. 문장마다 근거 번호를 붙인다. 예: `(① 페르소나)`, `(② 장면 05)`
+- 정해지지 않은 정책은 추측하지 않는다. intent.md의 열린 질문과 spec.md의 `[NEEDS CLARIFICATION]`에 남기고 구현하지 않는다. 열린 질문은 구현에 꼭 필요할 때만 넣는다.
+- 인수 조건은 Given · When · Then으로 쓰고 `US-n-m/AC-k` ID를 붙인다. Then은 화면에서 확인할 수 있게 쓴다.
+- 와이어프레임의 화면 요소에 AC 번호를 붙이고, spec.md에 이미지 경로(`./wireframes/<파일>.png`)와 함께 적는다.
+- 짧고 간결하게 쓴다.
+
+## 문장 규칙
+
+- 문장을 끝까지 쓴다. 명사로 끝내지 않는다.
+- 대상을 이름으로 쓴다. '해당', '그것'을 쓰지 않는다.
+- 끝맺음은 '~한다'로 맞춘다.
+
+## Definition of Done (구현 시)
+
+- 요청이나 이슈에 명시된 인수 조건을 모두 충족한다.
+- AC마다 `// AC: US-n-m/AC-k` 주석이 달린 인수 테스트가 있다. 단위 테스트와 함께 실행해 통과한다.
+- 최종 응답에 충족한 인수 조건, 실행한 검증 명령, 통과 여부(또는 미실행 사유)를 정리한다.
+
+plan.md 템플릿은 앞으로 쓸 관례로 인수 테스트 경로 `tests/e2e/US-n-m.spec.ts`와 명령 `npm run check:ac`, `npm test`를 가정한다. 이 명령들은 아직 없다. 구현을 시작할 때 프로젝트를 만들면서 정한다.
