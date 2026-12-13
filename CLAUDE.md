@@ -17,6 +17,12 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아�
 - `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서는 강의용 `mock-data.md`(이 저장소에는 없음)와 같아야 한다. 그래야 US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않는다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
 - `prompt/ch03.md`: 강의에서 쓰는 프롬프트와 아래 규약의 원문이다.
 
+## 작업 순서 규약
+
+- 구현을 시작하기 전에 반드시 그 스토리의 plan.md를 먼저 쓰고 사용자의 확인을 받는다. 인수 테스트(T0), 프로젝트 설정, 의존성 설치도 구현에 포함한다.
+- 사용자가 "테스트부터 써줘"처럼 특정 단계만 요청해도, plan.md가 없거나 확인받지 않았으면 plan.md부터 쓰고 확인을 받는다.
+- 확인받은 plan.md의 태스크 순서대로 진행하고, 태스크를 마칠 때마다 상태를 갱신한다. 계획과 달라지는 일은 먼저 plan.md를 고치고 다시 확인받는다.
+
 ## 문서 규약 (prompt/ch03.md)
 
 - intent.md는 페르소나와 스토리보드에 근거가 있는 문장만 쓴다. 문장마다 근거 번호를 붙인다. 예: `(① 페르소나)`, `(② 장면 05)`
@@ -42,4 +48,10 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 아�
 - AC마다 `// AC: US-n-m/AC-k` 주석이 달린 인수 테스트가 있다. 단위 테스트와 함께 실행해 통과한다.
 - 최종 응답에 충족한 인수 조건, 실행한 검증 명령, 통과 여부(또는 미실행 사유)를 정리한다.
 
-plan.md 템플릿은 앞으로 쓸 관례로 인수 테스트 경로 `tests/e2e/US-n-m.spec.ts`와 명령 `npm run check:ac`, `npm test`를 가정한다. 이 명령들은 아직 없다. 구현을 시작할 때 프로젝트를 만들면서 정한다.
+## 명령
+
+- `npm run check:ac`: `scripts/check-ac.mjs`가 모든 spec.md의 `### AC-k`마다 `tests/`에 `// AC: US-n-m/AC-k` 주석이 있는지 확인한다.
+- `npm test`: Playwright 인수 테스트(`tests/e2e/US-n-m.spec.ts`)를 실행한다. 처음에는 `npx playwright install chromium`으로 브라우저를 설치한다.
+- 테스트 하나만 실행: `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1"`
+- 앱은 아직 없다. 테스트는 `BASE_URL`(기본 `http://localhost:3000`)의 `/mentors`를 연다. 앱을 만들면 `playwright.config.ts`에 `webServer`를 추가한다.
+- 인수 테스트는 마크업에 묶이지 않도록 라벨(`getByLabel('경력')` 같은 네이티브 `<select>`), 버튼 이름, 화면 문구, `data-testid`(`mentor-card`, `filter-summary`)로 요소를 찾는다.
