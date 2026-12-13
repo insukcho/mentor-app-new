@@ -1,0 +1,135 @@
+import { CHRIS_UTC, type Mentor } from '../data/mentors';
+import {
+  ALL_FILTERS,
+  countryName,
+  filterMentors,
+  filterOptions,
+  timeDiff,
+  type Filters,
+} from '../mentors/filter';
+
+type FilterKey = keyof Filters;
+
+type Option = { value: string; label: string };
+
+/** 화면 상태. applied가 바뀌면 render가 결과 영역을 다시 그린다. */
+type State = { applied: Filters };
+
+const ALL = '';
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Partial<HTMLElementTagNameMap[K]> = {},
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function cardMeta(mentor: Mentor): string {
+  return [
+    `경력 ${mentor.years}년`,
+    mentor.bigTech ? '빅테크 경험' : '빅테크 경험 없음',
+    countryName(mentor.country),
+    `시차 ${timeDiff(mentor, CHRIS_UTC)}시간`,
+  ].join(' · ');
+}
+
+function mentorCard(mentor: Mentor): HTMLElement {
+  const card = el(
+    'li',
+    { className: 'mentor-card' },
+    el('p', { className: 'mentor-card__head' }, el('strong', {}, mentor.name), ` · ${mentor.title}`),
+    el('p', { className: 'mentor-card__meta' }, cardMeta(mentor)),
+  );
+  card.dataset.testid = 'mentor-card';
+  return card;
+}
+
+export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
+  const options = filterOptions(list);
+  const fields: { key: FilterKey; label: string; options: Option[]; parse: (v: string) => Filters[FilterKey] }[] = [
+    { key: 'years', label: '경력', options: options.years.map((y) => ({ value: String(y), label: `${y}년 이상` })), parse: Number },
+    { key: 'bigTech', label: '경험', options: options.bigTech.map((b) => ({ value: String(b), label: b ? '빅테크 있음' : '빅테크 없음' })), parse: (v) => v === 'true' },
+    { key: 'country', label: '국가', options: options.country.map((c) => ({ value: c, label: countryName(c) })), parse: (v) => v },
+    { key: 'timezone', label: '시간대', options: options.timezone.map((h) => ({ value: String(h), label: `±${h}시간` })), parse: Number },
+  ];
+
+  const state: State = { applied: { ...ALL_FILTERS } };
+
+  const selects = fields.map((field) => {
+    const id = `filter-${field.key}`;
+    const select = el(
+      'select',
+      { id, name: field.key },
+      el('option', { value: ALL }, '전체'),
+      ...field.options.map((o) => el('option', { value: o.value }, o.label)),
+    );
+    return { field, select, wrapper: el('div', { className: 'filter' }, el('label', { htmlFor: id }, field.label), select) };
+  });
+
+  const readFilters = (): Filters => {
+    const filters: Filters = { ...ALL_FILTERS };
+    for (const { field, select } of selects) {
+      if (select.value !== ALL) Object.assign(filters, { [field.key]: field.parse(select.value) });
+    }
+    return filters;
+  };
+
+  const form = el(
+    'form',
+    { className: 'filters' },
+    el('div', { className: 'filters__grid' }, ...selects.map((s) => s.wrapper)),
+    el('button', { type: 'submit' }, '필터 적용'),
+  );
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    state.applied = readFilters();
+    render();
+  });
+
+  const results = el('section', { className: 'results' });
+
+  /** "전체"가 아닌 필터만 선택지 이름으로 모은다. 예: "필터 · 15년 이상 · 빅테크 없음" */
+  const summaryText = (filters: Filters): string => {
+    const labels = fields
+      .filter((field) => filters[field.key] !== null)
+      .map((field) => field.options.find((o) => o.value === String(filters[field.key]))!.label);
+    return ['필터', ...labels].join(' · ');
+  };
+
+  const reset = (): void => {
+    for (const { select } of selects) select.value = ALL;
+    state.applied = { ...ALL_FILTERS };
+    render();
+  };
+
+  function emptyResult(): HTMLElement[] {
+    const summary = el('p', { className: 'filter-summary' }, summaryText(state.applied));
+    summary.dataset.testid = 'filter-summary';
+    const resetButton = el('button', { type: 'button', className: 'reset' }, '필터 초기화');
+    resetButton.addEventListener('click', reset);
+    return [
+      summary,
+      el('div', { className: 'empty' }, el('p', { className: 'empty__icon', ariaHidden: 'true' }, '🔍'), el('p', { className: 'empty__text' }, '조건에 맞는 멘토가 없습니다'), resetButton),
+    ];
+  }
+
+  function render(): void {
+    const found = filterMentors(list, state.applied, CHRIS_UTC);
+    // 결과가 없으면 와이어프레임(mentor-search-empty)처럼 필터 대신 적용한 필터 요약을 보인다.
+    form.hidden = found.length === 0;
+    if (found.length === 0) {
+      results.replaceChildren(...emptyResult());
+      return;
+    }
+    results.replaceChildren(
+      el('h2', {}, '조건에 맞는 멘토 ', el('span', { className: 'count' }, `${found.length}명`)),
+      el('ul', { className: 'mentor-list' }, ...found.map(mentorCard)),
+    );
+  }
+
+  root.replaceChildren(el('h1', {}, '멘토 찾기'), form, results);
+  render();
+}
