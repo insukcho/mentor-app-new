@@ -2,6 +2,7 @@ import { CHRIS_UTC, type Mentor } from '../data/mentors';
 import { profilePath } from '../router';
 import { el } from '../dom';
 import { ALL_FILTERS, countryName, filterMentors, filterOptions, type Filters } from '../mentors/filter';
+import { filtersFromQuery, filtersToQuery } from '../mentors/filter-query';
 import { cardMeta } from '../mentors/format';
 
 type FilterKey = keyof Filters;
@@ -35,7 +36,23 @@ export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
     { key: 'timezone', label: '시간대', options: options.timezone.map((h) => ({ value: String(h), label: `±${h}시간` })), parse: Number },
   ];
 
-  const state: State = { applied: { ...ALL_FILTERS } };
+  /** 선택지에 없는 값은 "전체"로 본다. 쿼리를 손으로 고친 경우에 대비한다. */
+  const knownFilters = (filters: Filters): Filters => {
+    const known: Filters = { ...ALL_FILTERS };
+    for (const field of fields) {
+      const value = filters[field.key];
+      if (value !== null && field.options.some((o) => o.value === String(value))) Object.assign(known, { [field.key]: value });
+    }
+    return known;
+  };
+
+  // 적용한 필터는 URL 쿼리에서 되살린다. 프로필에서 돌아와도 필터와 결과가 그대로다. (US-1-2/AC-4)
+  const state: State = { applied: knownFilters(filtersFromQuery(location.search)) };
+
+  /** 적용한 필터를 history에 새 항목을 만들지 않고 URL 쿼리에 남긴다. */
+  const saveToUrl = (): void => {
+    history.replaceState(history.state, '', `/mentors${filtersToQuery(state.applied)}`);
+  };
 
   const selects = fields.map((field) => {
     const id = `filter-${field.key}`;
@@ -45,6 +62,8 @@ export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
       el('option', { value: ALL }, '전체'),
       ...field.options.map((o) => el('option', { value: o.value }, o.label)),
     );
+    const applied = state.applied[field.key];
+    select.value = applied === null ? ALL : String(applied);
     return { field, select, wrapper: el('div', { className: 'filter' }, el('label', { htmlFor: id }, field.label), select) };
   });
 
@@ -65,6 +84,7 @@ export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     state.applied = readFilters();
+    saveToUrl();
     render();
   });
 
@@ -81,6 +101,7 @@ export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
   const reset = (): void => {
     for (const { select } of selects) select.value = ALL;
     state.applied = { ...ALL_FILTERS };
+    saveToUrl();
     render();
   };
 
