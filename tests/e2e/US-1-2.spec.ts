@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // AC: US-1-2/AC-1
-test('AC-1 · 프로필 확인: Mina 카드를 누르면 경력, 전문 분야, 누를 수 없는 [상담 예약하기]가 보인다', async ({ page }) => {
+test('AC-1 · 프로필 확인: Mina 카드를 누르면 경력, 전문 분야, [상담 예약하기]가 보인다', async ({ page }) => {
   await openProfile(page, 'Mina');
 
   await expect(page.getByText('Mina · 시니어 백엔드 엔지니어')).toBeVisible();
@@ -54,9 +54,8 @@ test('AC-1 · 프로필 확인: Mina 카드를 누르면 경력, 전문 분야, 
     '주니어 커리어 설계',
   ]);
 
-  const booking = page.getByRole('button', { name: '상담 예약하기' });
-  await expect(booking).toBeVisible();
-  await expect(booking).toBeDisabled();
+  // US 1-3에서 누를 수 있는 링크로 바꿨다. 누른 뒤의 화면은 tests/e2e/US-1-3.spec.ts가 확인한다.
+  await expect(page.getByRole('link', { name: '상담 예약하기' })).toBeVisible();
 });
 
 // AC: US-1-2/AC-2
