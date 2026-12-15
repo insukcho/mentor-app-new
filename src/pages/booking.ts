@@ -1,13 +1,15 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
 import { el } from '../dom';
 import { commonSlots, slotLabel } from '../booking/slots';
-import type { Mode } from '../booking/store';
+import type { BookingRequest, Mode } from '../booking/store';
 import { profileMeta } from '../mentors/format';
 
 export type BookingInput = {
   mentorSlots: string[];
   chrisSlots: string[];
   now: Date;
+  /** [예약 요청]을 누르면 부른다. */
+  onRequest: (request: BookingRequest) => void;
 };
 
 const MODES: { value: Mode; label: string }[] = [
@@ -75,6 +77,8 @@ export function mountBooking(root: HTMLElement, mentor: Mentor, input: BookingIn
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    const { at, mode } = selected();
+    if (at && mode) input.onRequest({ mentor: mentor.name, at, mode });
   });
 
   root.replaceChildren(el('h1', {}, '멘토 선택'), mentorSummary(mentor), form);

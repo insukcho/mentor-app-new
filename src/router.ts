@@ -3,13 +3,15 @@
 export type Route =
   | { name: 'search' }
   | { name: 'profile'; mentorName: string }
-  | { name: 'booking'; mentorName: string };
+  | { name: 'booking'; mentorName: string }
+  | { name: 'bookingComplete'; bookingId: string };
 
 /** 화면을 바꿀 때 history에 남기는 상태. 멘토 찾기에서 왔는지 표시한다. */
 export type HistoryState = { fromSearch?: boolean } | null;
 
 const PROFILE = /^\/mentors\/([^/]+)\/?$/;
 const BOOKING = /^\/mentors\/([^/]+)\/booking\/?$/;
+const BOOKING_COMPLETE = /^\/bookings\/([^/]+)\/?$/;
 
 /** 주소(pathname)를 화면으로 바꾼다. 알 수 없는 주소는 모두 멘토 찾기로 본다. */
 export function matchRoute(pathname: string): Route {
@@ -17,6 +19,8 @@ export function matchRoute(pathname: string): Route {
   if (profile) return { name: 'profile', mentorName: decodeURIComponent(profile[1]) };
   const booking = BOOKING.exec(pathname);
   if (booking) return { name: 'booking', mentorName: decodeURIComponent(booking[1]) };
+  const complete = BOOKING_COMPLETE.exec(pathname);
+  if (complete) return { name: 'bookingComplete', bookingId: decodeURIComponent(complete[1]) };
   return { name: 'search' };
 }
 
@@ -26,6 +30,10 @@ export function profilePath(mentorName: string): string {
 
 export function bookingPath(mentorName: string): string {
   return `${profilePath(mentorName)}/booking`;
+}
+
+export function bookingCompletePath(bookingId: string): string {
+  return `/bookings/${encodeURIComponent(bookingId)}`;
 }
 
 let renderRoute: () => void = () => {};

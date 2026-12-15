@@ -27,7 +27,7 @@
 | T1 | 가능한 시간 데이터와 계산 · fixture를 옮긴다 · 서로 가능한 시간은 UTC 시각이 같은 것만 남긴다 · 지금 시각 이후만 남긴다 · 서울 시간으로 "화 19:00", "화 12/8 19:00"을 만든다 | `src/data/availability.ts` · `src/booking/slots.ts` · `tests/unit/booking/slots.test.ts` | `npm run test:unit` 통과 | 완료 |
 | T2 | 예약 요청 저장 · localStorage에 `{ id, mentor, at, mode, status: 'PENDING' }`을 저장하고 id로 읽는다 · 저장소를 주입받아 단위 테스트한다 | `src/booking/store.ts` · `tests/unit/booking/store.test.ts` | `npm run test:unit` 통과 | 완료 |
 | T3 | 멘토 선택 화면 · `/mentors/<이름>/booking` · 프로필의 [상담 예약하기]를 링크로 바꾼다 · 시간과 방식은 라디오 버튼이다 · 둘 다 골라야 [예약 요청]이 켜진다 · 맞는 시간이 없으면 안내와 함께 모두 끈다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/booking.ts` · `src/pages/mentor-profile.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-1\|AC-2\|AC-4\|AC-5"` 통과 · US 1-2 인수 테스트 통과 | 완료 |
-| T4 | 예약 요청 완료 화면 · [예약 요청]을 누르면 저장하고 `/bookings/<id>`로 간다 · 승인 대기 안내, 멘토 카드, 시간 · 진행 방식 · 상태, 누를 수 없는 [내 예약 보기] | `src/pages/booking.ts` · `src/pages/booking-complete.ts` · `src/router.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과 | 대기 |
+| T4 | 예약 요청 완료 화면 · [예약 요청]을 누르면 저장하고 `/bookings/<id>`로 간다 · 승인 대기 안내, 멘토 카드, 시간 · 진행 방식 · 상태, 누를 수 없는 [내 예약 보기] | `src/pages/booking.ts` · `src/pages/booking-complete.ts` · `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과 | 완료 |
 
 ## 결정
 - 스택은 ADR 0001대로 바꾸지 않는다. 서버가 없으므로 예약 요청은 localStorage에 저장한다. (intent.md "정한 것")
@@ -36,10 +36,12 @@
 - 지금 시각과 같거나 이른 시간은 지난 시간으로 본다. 지금 시각보다 늦은 시간만 보인다.
 - 시각은 브라우저 시간대와 상관없이 `Asia/Seoul`로 보인다. 요일과 날짜는 `Intl.DateTimeFormat`으로 만든다.
 - 예약 id는 fixture(`b-201`)에 맞춰 `b-201`부터 차례로 붙인다.
+- 시간과 진행 방식은 버튼처럼 보이는 라디오다. 라벨 안에 라디오를 넣어, 인수 테스트가 `getByRole('radio', { name: '화 19:00' })`로 찾는다.
 - 멘토 선택 화면 제목은 와이어프레임대로 "멘토 선택"이다. 멘토 카드는 "직함 · 경력 N년"과 "빅테크 경험 · 국가 · 시차"를 두 줄로 보인다.
 - 같은 멘토에게 다시 요청하는 경우는 spec에 없어 막지 않는다.
 - 목록에 없는 멘토의 예약 주소나 저장되지 않은 예약 주소는 `/mentors`로 보낸다. US 1-2의 없는 이름 처리와 같다.
 
 ## 남은 일
 - [NEEDS CLARIFICATION]으로 남은 것은 없다.
-- 2026-12-14에 사용자가 spec.md와 이 계획을 승인했다. T0부터 진행한다.
+- 2026-12-14에 사용자가 spec.md와 이 계획을 승인했다.
+- T0~T4를 모두 마쳤다. US 1-3의 AC 5개가 모두 인수 테스트를 통과하고, US 1-1 · US 1-2의 AC 10개도 계속 통과한다.

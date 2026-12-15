@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 저장소 성격
 
-FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 명세 우선(intent → spec → plan) 문서로 스토리를 정하고, 승인된 plan.md대로 구현한다. US 1-1(조건으로 멘토 찾기)과 US 1-2(멘토 프로필 확인하기)를 구현했다. 제품은 2년차 빅테크 개발자 "크리스"가 멘토를 찾고, 상담을 예약하고, 상담 뒤 실행 목표를 관리하는 멘토링 서비스다.
+FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 명세 우선(intent → spec → plan) 문서로 스토리를 정하고, 승인된 plan.md대로 구현한다. US 1-1(조건으로 멘토 찾기), US 1-2(멘토 프로필 확인하기), US 1-3(상담 시간 확인과 예약)을 구현했다. 제품은 2년차 빅테크 개발자 "크리스"가 멘토를 찾고, 상담을 예약하고, 상담 뒤 실행 목표를 관리하는 멘토링 서비스다.
 
 ## 구조와 흐름
 
@@ -16,7 +16,7 @@ FastCampus "AI와 개발하는 11가지 원칙" 강의 실습 저장소다. 명�
 - 순서: intent.md → spec.md → (사람이 spec 승인) → plan.md → 구현. plan.md는 spec.md가 승인된 뒤에만 쓴다.
 - `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서는 강의용 `mock-data.md`(이 저장소에는 없음)와 같아야 한다. 그래야 US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않는다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
 - `prompt/ch03.md`: 강의에서 쓰는 프롬프트와 아래 규약의 원문이다.
-- `src/`: 앱 코드다. `src/data/`에 목 데이터를, `src/<도메인>/`에 DOM과 분리한 로직을, `src/pages/`에 화면을 둔다. `src/router.ts`가 History API로 `/mentors`(멘토 찾기)와 `/mentors/<이름>`(프로필)을 나눈다.
+- `src/`: 앱 코드다. `src/data/`에 목 데이터를, `src/<도메인>/`에 DOM과 분리한 로직을, `src/pages/`에 화면을 둔다. `src/router.ts`가 History API로 `/mentors`(멘토 찾기), `/mentors/<이름>`(프로필), `/mentors/<이름>/booking`(멘토 선택), `/bookings/<id>`(예약 요청 완료)를 나눈다. 서버가 없으므로 예약 요청은 localStorage(`mentoring.bookings`)에 저장한다.
 - `tests/e2e/US-n-m.spec.ts`: 스토리별 Playwright 인수 테스트를 둔다.
 - `tests/unit/`: 단위 테스트(`*.test.ts`)는 모두 여기에 둔다. `src/` 옆에 두지 않는다.
 - `docs/adr/`: 저장소 전체에 걸친 결정을 ADR로 둔다. 스택은 `docs/adr/0001-frontend-stack.md`(Vite + 바닐라 TypeScript)를 따른다. 스택을 바꾸려면 새 ADR을 먼저 쓰고 확인받는다.

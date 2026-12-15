@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingPath, matchRoute, profilePath } from '../../src/router';
+import { bookingCompletePath, bookingPath, matchRoute, profilePath } from '../../src/router';
 
 describe('matchRoute · 주소를 화면으로 바꾼다', () => {
   it.each(['/mentors', '/mentors/', '/'])('%s는 멘토 찾기다', (path) => {
@@ -18,6 +18,10 @@ describe('matchRoute · 주소를 화면으로 바꾼다', () => {
     expect(matchRoute('/mentors/Mina/booking')).toEqual({ name: 'booking', mentorName: 'Mina' });
   });
 
+  it('/bookings/b-201은 예약 요청 완료 화면이다', () => {
+    expect(matchRoute('/bookings/b-201')).toEqual({ name: 'bookingComplete', bookingId: 'b-201' });
+  });
+
   it('알 수 없는 경로는 멘토 찾기로 본다', () => {
     expect(matchRoute('/mentors/Mina/extra')).toEqual({ name: 'search' });
   });
@@ -26,6 +30,12 @@ describe('matchRoute · 주소를 화면으로 바꾼다', () => {
 describe('bookingPath · 예약 주소를 만든다', () => {
   it('프로필 주소 뒤에 /booking을 붙인다', () => {
     expect(bookingPath('Mina')).toBe('/mentors/Mina/booking');
+  });
+});
+
+describe('bookingCompletePath · 예약 요청 완료 주소를 만든다', () => {
+  it('/bookings/ 뒤에 id를 붙인다', () => {
+    expect(bookingCompletePath('b-201')).toBe('/bookings/b-201');
   });
 });
 

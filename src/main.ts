@@ -1,11 +1,14 @@
 import { chrisAvailability, mentorAvailability } from './data/availability';
 import { mentors } from './data/mentors';
+import { createBookingStore } from './booking/store';
 import { mountBooking } from './pages/booking';
+import { mountBookingComplete } from './pages/booking-complete';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
-import { matchRoute, redirect, startRouter } from './router';
+import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
+const bookings = createBookingStore(localStorage);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -18,7 +21,15 @@ function render(): void {
       mentorSlots: mentorAvailability[mentor.name] ?? [],
       chrisSlots: chrisAvailability,
       now: new Date(),
+      onRequest: (request) => navigate(bookingCompletePath(bookings.request(request).id)),
     });
+  }
+  if (route.name === 'bookingComplete') {
+    const booking = bookings.get(route.bookingId);
+    const mentor = booking && mentors.find((m) => m.name === booking.mentor);
+    // 저장되지 않은 예약이면 멘토 찾기로 보낸다. (US 1-3 plan.md 결정)
+    if (!booking || !mentor) return redirect('/mentors');
+    return mountBookingComplete(root, booking, mentor);
   }
   mountMentorSearch(root, mentors);
 }
