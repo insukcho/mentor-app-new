@@ -1,20 +1,31 @@
 // 라이브러리 없이 History API로 만든 라우터다. (ADR 0001 · US 1-2 plan.md)
 
-export type Route = { name: 'search' } | { name: 'profile'; mentorName: string };
+export type Route =
+  | { name: 'search' }
+  | { name: 'profile'; mentorName: string }
+  | { name: 'booking'; mentorName: string };
 
 /** 화면을 바꿀 때 history에 남기는 상태. 멘토 찾기에서 왔는지 표시한다. */
 export type HistoryState = { fromSearch?: boolean } | null;
 
 const PROFILE = /^\/mentors\/([^/]+)\/?$/;
+const BOOKING = /^\/mentors\/([^/]+)\/booking\/?$/;
 
-/** 주소(pathname)를 화면으로 바꾼다. 프로필이 아닌 주소는 모두 멘토 찾기로 본다. */
+/** 주소(pathname)를 화면으로 바꾼다. 알 수 없는 주소는 모두 멘토 찾기로 본다. */
 export function matchRoute(pathname: string): Route {
-  const match = PROFILE.exec(pathname);
-  return match ? { name: 'profile', mentorName: decodeURIComponent(match[1]) } : { name: 'search' };
+  const profile = PROFILE.exec(pathname);
+  if (profile) return { name: 'profile', mentorName: decodeURIComponent(profile[1]) };
+  const booking = BOOKING.exec(pathname);
+  if (booking) return { name: 'booking', mentorName: decodeURIComponent(booking[1]) };
+  return { name: 'search' };
 }
 
 export function profilePath(mentorName: string): string {
   return `/mentors/${encodeURIComponent(mentorName)}`;
+}
+
+export function bookingPath(mentorName: string): string {
+  return `${profilePath(mentorName)}/booking`;
 }
 
 let renderRoute: () => void = () => {};

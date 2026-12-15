@@ -1,7 +1,7 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
 import { el } from '../dom';
 import { careerLine, profileMeta, totalCareer } from '../mentors/format';
-import type { HistoryState } from '../router';
+import { bookingPath, type HistoryState } from '../router';
 
 /** 제목(h2)으로 이름이 붙은 영역(region)을 만든다. */
 function section(id: string, title: string, ...children: Node[]): HTMLElement {
@@ -59,8 +59,8 @@ export function mountMentorProfile(root: HTMLElement, mentor: Mentor): void {
     ),
   );
 
-  // 예약은 US 1-3에서 만든다. 그때까지 누를 수 없다. (intent.md "정한 것")
-  const booking = el('button', { type: 'button', className: 'booking', disabled: true }, '상담 예약하기');
+  // US 1-3의 멘토 선택(예약) 화면으로 간다.
+  const booking = el('a', { className: 'booking', href: bookingPath(mentor.name) }, '상담 예약하기');
 
   root.replaceChildren(back, el('h1', {}, '멘토 프로필'), header, careerSection(mentor), specialtiesSection(mentor), booking);
 }
