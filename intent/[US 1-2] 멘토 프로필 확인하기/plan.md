@@ -23,7 +23,7 @@
 | :-- | :-- | :-- | :-- | :-- |
 | T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 | `tests/e2e/US-1-2.spec.ts` | `npm run check:ac` 통과 · `npx playwright test tests/e2e/US-1-2.spec.ts` 실패 | 완료 |
 | T1 | 라우터와 카드 링크 · `/mentors`는 멘토 찾기, `/mentors/<이름>`은 프로필 · History API로 화면을 바꾸고 `popstate`로 뒤로 가기를 처리한다 · 멘토 카드를 `<a href="/mentors/<이름>">`로 감싼다 | `src/router.ts` · `src/main.ts` · `src/pages/mentor-search.ts` · `index.html`(카드 링크 스타일) · `tests/unit/router.test.ts` | `npm run test:unit` 통과 · US 1-1 인수 테스트 6개 계속 통과 | 완료 |
-| T2 | 프로필 화면 · 머리말(이름 · 직함, 빅테크 경험 · 국가 · 시차) · 경력(총 경력, 회사별 경력) · 전문 분야 태그 · 비었을 때 안내 · 누를 수 없는 [상담 예약하기] · 카드와 프로필이 함께 쓰는 문구는 `format.ts`로 옮긴다 | `src/pages/mentor-profile.ts` · `src/mentors/format.ts` · `tests/unit/mentors/format.test.ts` · `src/pages/mentor-search.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-2.spec.ts -g "AC-1\|AC-2\|AC-3"` 통과 | 대기 |
+| T2 | 프로필 화면 · 머리말(이름 · 직함, 빅테크 경험 · 국가 · 시차) · 경력(총 경력, 회사별 경력) · 전문 분야 태그 · 비었을 때 안내 · 누를 수 없는 [상담 예약하기] · 카드와 프로필이 함께 쓰는 문구는 `format.ts`로 옮긴다 | `src/pages/mentor-profile.ts` · `src/mentors/format.ts` · `src/dom.ts`(요소를 만드는 `el`을 두 화면이 함께 쓴다) · `tests/unit/mentors/format.test.ts` · `src/pages/mentor-search.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-2.spec.ts -g "AC-1\|AC-2\|AC-3"` 통과 | 완료 |
 | T3 | 목록으로 돌아가기 · 필터를 적용하면 적용한 필터를 URL 쿼리(`/mentors?years=10&bigTech=true&country=KR&timezone=3`)에 남긴다 · 멘토 찾기 화면은 쿼리를 읽어 필터와 결과를 되살린다 · [← 멘토 목록]은 목록에서 왔으면 `history.back()`을, 아니면 `/mentors`로 이동한다 | `src/mentors/filter-query.ts` · `tests/unit/mentors/filter-query.test.ts` · `src/pages/mentor-search.ts` · `src/pages/mentor-profile.ts` | `npx playwright test tests/e2e/US-1-2.spec.ts -g "AC-4"` 통과 · `npm test` 전체 통과 | 대기 |
 
 ## 결정

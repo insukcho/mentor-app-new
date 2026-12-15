@@ -1,13 +1,8 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
 import { profilePath } from '../router';
-import {
-  ALL_FILTERS,
-  countryName,
-  filterMentors,
-  filterOptions,
-  timeDiff,
-  type Filters,
-} from '../mentors/filter';
+import { el } from '../dom';
+import { ALL_FILTERS, countryName, filterMentors, filterOptions, type Filters } from '../mentors/filter';
+import { cardMeta } from '../mentors/format';
 
 type FilterKey = keyof Filters;
 
@@ -18,32 +13,13 @@ type State = { applied: Filters };
 
 const ALL = '';
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function cardMeta(mentor: Mentor): string {
-  return [
-    `경력 ${mentor.years}년`,
-    mentor.bigTech ? '빅테크 경험' : '빅테크 경험 없음',
-    countryName(mentor.country),
-    `시차 ${timeDiff(mentor, CHRIS_UTC)}시간`,
-  ].join(' · ');
-}
-
 /** 카드 전체가 프로필 링크다. (US 1-2 intent.md "정한 것") */
 function mentorCard(mentor: Mentor): HTMLElement {
   const link = el(
     'a',
     { className: 'mentor-card', href: profilePath(mentor.name) },
     el('p', { className: 'mentor-card__head' }, el('strong', {}, mentor.name), ` · ${mentor.title}`),
-    el('p', { className: 'mentor-card__meta' }, cardMeta(mentor)),
+    el('p', { className: 'mentor-card__meta' }, cardMeta(mentor, CHRIS_UTC)),
   );
   link.dataset.testid = 'mentor-card';
   link.dataset.fromSearch = 'true';
