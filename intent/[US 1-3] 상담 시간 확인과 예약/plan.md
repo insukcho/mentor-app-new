@@ -24,7 +24,7 @@
 | 태스크 | 할 일 | 바뀌는 파일 | 확인 방법 | 상태 |
 | :-- | :-- | :-- | :-- | :-- |
 | T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `page.clock`으로 fixture의 `now`를 고정한다 · US 1-2 AC-1 테스트는 [상담 예약하기]를 누를 수 있는 링크로 확인한다 | `tests/e2e/US-1-3.spec.ts` · `tests/e2e/US-1-2.spec.ts` | `npm run check:ac` 통과 · `npx playwright test tests/e2e/US-1-3.spec.ts` 실패 | 완료 |
-| T1 | 가능한 시간 데이터와 계산 · fixture를 옮긴다 · 서로 가능한 시간은 UTC 시각이 같은 것만 남긴다 · 지금 시각 이후만 남긴다 · 서울 시간으로 "화 19:00", "화 12/8 19:00"을 만든다 | `src/data/availability.ts` · `src/booking/slots.ts` · `tests/unit/booking/slots.test.ts` | `npm run test:unit` 통과 | 대기 |
+| T1 | 가능한 시간 데이터와 계산 · fixture를 옮긴다 · 서로 가능한 시간은 UTC 시각이 같은 것만 남긴다 · 지금 시각 이후만 남긴다 · 서울 시간으로 "화 19:00", "화 12/8 19:00"을 만든다 | `src/data/availability.ts` · `src/booking/slots.ts` · `tests/unit/booking/slots.test.ts` | `npm run test:unit` 통과 | 완료 |
 | T2 | 예약 요청 저장 · localStorage에 `{ id, mentor, at, mode, status: 'PENDING' }`을 저장하고 id로 읽는다 · 저장소를 주입받아 단위 테스트한다 | `src/booking/store.ts` · `tests/unit/booking/store.test.ts` | `npm run test:unit` 통과 | 대기 |
 | T3 | 멘토 선택 화면 · `/mentors/<이름>/booking` · 프로필의 [상담 예약하기]를 링크로 바꾼다 · 시간과 방식은 라디오 버튼이다 · 둘 다 골라야 [예약 요청]이 켜진다 · 맞는 시간이 없으면 안내와 함께 모두 끈다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/booking.ts` · `src/pages/mentor-profile.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-1\|AC-2\|AC-4\|AC-5"` 통과 · US 1-2 인수 테스트 통과 | 대기 |
 | T4 | 예약 요청 완료 화면 · [예약 요청]을 누르면 저장하고 `/bookings/<id>`로 간다 · 승인 대기 안내, 멘토 카드, 시간 · 진행 방식 · 상태, 누를 수 없는 [내 예약 보기] | `src/pages/booking.ts` · `src/pages/booking-complete.ts` · `src/router.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과 | 대기 |
