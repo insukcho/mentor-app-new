@@ -1,4 +1,5 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
+import { profilePath } from '../router';
 import {
   ALL_FILTERS,
   countryName,
@@ -36,15 +37,17 @@ function cardMeta(mentor: Mentor): string {
   ].join(' · ');
 }
 
+/** 카드 전체가 프로필 링크다. (US 1-2 intent.md "정한 것") */
 function mentorCard(mentor: Mentor): HTMLElement {
-  const card = el(
-    'li',
-    { className: 'mentor-card' },
+  const link = el(
+    'a',
+    { className: 'mentor-card', href: profilePath(mentor.name) },
     el('p', { className: 'mentor-card__head' }, el('strong', {}, mentor.name), ` · ${mentor.title}`),
     el('p', { className: 'mentor-card__meta' }, cardMeta(mentor)),
   );
-  card.dataset.testid = 'mentor-card';
-  return card;
+  link.dataset.testid = 'mentor-card';
+  link.dataset.fromSearch = 'true';
+  return el('li', {}, link);
 }
 
 export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {

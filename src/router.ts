@@ -1,0 +1,50 @@
+// 라이브러리 없이 History API로 만든 라우터다. (ADR 0001 · US 1-2 plan.md)
+
+export type Route = { name: 'search' } | { name: 'profile'; mentorName: string };
+
+/** 화면을 바꿀 때 history에 남기는 상태. 멘토 찾기에서 왔는지 표시한다. */
+export type HistoryState = { fromSearch?: boolean } | null;
+
+const PROFILE = /^\/mentors\/([^/]+)\/?$/;
+
+/** 주소(pathname)를 화면으로 바꾼다. 프로필이 아닌 주소는 모두 멘토 찾기로 본다. */
+export function matchRoute(pathname: string): Route {
+  const match = PROFILE.exec(pathname);
+  return match ? { name: 'profile', mentorName: decodeURIComponent(match[1]) } : { name: 'search' };
+}
+
+export function profilePath(mentorName: string): string {
+  return `/mentors/${encodeURIComponent(mentorName)}`;
+}
+
+let renderRoute: () => void = () => {};
+
+/** 주소를 바꾸고 화면을 다시 그린다. */
+export function navigate(path: string, state: HistoryState = null): void {
+  history.pushState(state, '', path);
+  renderRoute();
+}
+
+/** 지금 주소를 바꾸되 history에 남기지 않고 화면을 다시 그린다. */
+export function redirect(path: string): void {
+  history.replaceState(null, '', path);
+  renderRoute();
+}
+
+/**
+ * 라우터를 시작한다.
+ * - 같은 사이트 링크(<a href="/...">)를 누르면 새로 읽지 않고 navigate로 화면을 바꾼다.
+ * - 브라우저 뒤로·앞으로 가기(popstate)에서 화면을 다시 그린다.
+ */
+export function startRouter(render: () => void): void {
+  renderRoute = render;
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest('a');
+    if (!link || link.origin !== location.origin || link.target) return;
+    event.preventDefault();
+    navigate(link.pathname + link.search, link.dataset.fromSearch ? { fromSearch: true } : null);
+  });
+  window.addEventListener('popstate', render);
+  render();
+}
