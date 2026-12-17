@@ -31,17 +31,17 @@
 ### 1단계 · 작성과 공유
 | 태스크 | 할 일 | 바뀌는 파일 | 확인 방법 | 상태 |
 | :-- | :-- | :-- | :-- | :-- |
-| T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `page.clock`으로 fixture의 `now`를 고정한다 · `addInitScript`로 확정 예약 `b-201`을 localStorage에 넣는다(키가 없을 때만 넣어 새로 고침에도 지워지지 않게 한다) · AC-5 · AC-6은 `test.fixme`로 둔다 | `tests/e2e/US-1-4.spec.ts` | `npm run check:ac` 통과 · `npx playwright test tests/e2e/US-1-4.spec.ts` 실패(AC-1 ~ AC-4) | 대기 |
-| T1 | 확정 예약과 질문지 저장소 · `BookingStatus`에 `'CONFIRMED'`를 더한다 · 질문지를 localStorage(`mentoring.questionnaires`)에 예약 id별 `{ role, concern, questions: [3칸], savedAt, sharedAt? }`로 저장한다 · `save`(임시 저장)와 `share`(공유)를 나눈다 · 저장소를 주입받아 단위 테스트한다 | `src/booking/store.ts` · `src/pages/booking-complete.ts` · `src/questionnaire/store.ts` · `tests/unit/questionnaire/store.test.ts` | `npm run test:unit` · `npm run typecheck` 통과 | 대기 |
-| T2 | 시각 표기 · "세션까지 24시간" · "세션까지 1시간 30분"(분이 0이면 빼고, 시간이 0이면 분만 보인다) · 저장 시각 "오후 7:00"을 `Asia/Seoul`로 만든다 | `src/questionnaire/timing.ts` · `tests/unit/questionnaire/timing.test.ts` | `npm run test:unit` 통과 | 대기 |
-| T3 | 질문지 화면 · `/bookings/<id>/questionnaire` 라우트 · 예약 요약, 입력칸(① ② · 질문 1 ~ 3), [멘토에게 공유하기] · ①②와 질문 1개 이상이 있어야 버튼이 켜진다 · 누르면 공유하고 "멘토에게 공유했어요."를 보인다 · 다시 고쳐 공유할 수 있다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/questionnaire.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-1\|AC-2\|AC-4"` 통과 | 대기 |
-| T4 | 자동 임시 저장 · 입력할 때마다 저장하고 "자동 임시 저장됨 · 오후 7:00"을 보인다 · 다시 열면 저장한 내용을 채운다 | `src/pages/questionnaire.ts` | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과(AC-5 · AC-6은 fixme) | 대기 |
+| T0 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `page.clock`으로 fixture의 `now`를 고정한다 · `addInitScript`로 확정 예약 `b-201`을 localStorage에 넣는다(키가 없을 때만 넣어 새로 고침에도 지워지지 않게 한다) · AC-5 · AC-6은 `test.fixme`로 둔다 | `tests/e2e/US-1-4.spec.ts` | `npm run check:ac` 통과 · `npx playwright test tests/e2e/US-1-4.spec.ts` 실패(AC-1 ~ AC-4) | 완료(커밋 전) |
+| T1 | 확정 예약과 질문지 저장소 · `BookingStatus`에 `'CONFIRMED'`를 더한다 · 질문지를 localStorage(`mentoring.questionnaires`)에 예약 id별 `{ role, concern, questions: [3칸], savedAt, sharedAt? }`로 저장한다 · `save`(임시 저장)와 `share`(공유)를 나눈다 · 저장소를 주입받아 단위 테스트한다 | `src/booking/store.ts` · `src/pages/booking-complete.ts` · `src/questionnaire/store.ts` · `tests/unit/questionnaire/store.test.ts` | `npm run test:unit` · `npm run typecheck` 통과 | 완료(커밋 전) |
+| T2 | 시각 표기 · "세션까지 24시간" · "세션까지 1시간 30분"(분이 0이면 빼고, 시간이 0이면 분만 보인다) · 저장 시각 "오후 7:00"을 `Asia/Seoul`로 만든다 | `src/questionnaire/timing.ts` · `tests/unit/questionnaire/timing.test.ts` | `npm run test:unit` 통과 | 완료(커밋 전) |
+| T3 | 질문지 화면 · `/bookings/<id>/questionnaire` 라우트 · 예약 요약, 입력칸(① ② · 질문 1 ~ 3), [멘토에게 공유하기] · ①②와 질문 1개 이상이 있어야 버튼이 켜진다 · 누르면 공유하고 "멘토에게 공유했어요."를 보인다 · 다시 고쳐 공유할 수 있다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/questionnaire.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-1\|AC-2\|AC-4"` 통과 | 완료(커밋 전) |
+| T4 | 자동 임시 저장 · 입력할 때마다 저장하고 "자동 임시 저장됨 · 오후 7:00"을 보인다 · 다시 열면 저장한 내용을 채운다 | `src/pages/questionnaire.ts` | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과(AC-5 · AC-6은 fixme) | 완료(커밋 전) |
 
 ### 2단계 · 잠김
 | 태스크 | 할 일 | 바뀌는 파일 | 확인 방법 | 상태 |
 | :-- | :-- | :-- | :-- | :-- |
-| T5 | 잠김 판단 · 지금 시각이 세션 2시간 전과 같거나 늦으면 잠긴다 · AC-5 · AC-6의 `test.fixme`를 풀어 Red를 확인한다 | `src/questionnaire/timing.ts` · `tests/unit/questionnaire/timing.test.ts` · `tests/e2e/US-1-4.spec.ts` | `npm run test:unit` 통과 · `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-5\|AC-6"` 실패 | 대기 |
-| T6 | 잠긴 화면 · 수정 제한 안내를 보인다 · 입력칸을 고칠 수 없게 한다 · [멘토에게 공유하기] 대신 누를 수 없는 [읽기 전용]을 보인다 · 임시 저장 문구는 보이지 않는다 | `src/pages/questionnaire.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-5\|AC-6"` 통과 · `npm test` 전체 통과 | 대기 |
+| T5 | 잠김 판단 · 지금 시각이 세션 2시간 전과 같거나 늦으면 잠긴다 · AC-5 · AC-6의 `test.fixme`를 풀어 Red를 확인한다 | `src/questionnaire/timing.ts` · `tests/unit/questionnaire/timing.test.ts` · `tests/e2e/US-1-4.spec.ts` | `npm run test:unit` 통과 · `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-5\|AC-6"` 실패 | 완료(커밋 전) |
+| T6 | 잠긴 화면 · 수정 제한 안내를 보인다 · 입력칸을 고칠 수 없게 한다 · [멘토에게 공유하기] 대신 누를 수 없는 [읽기 전용]을 보인다 · 임시 저장 문구는 보이지 않는다 | `src/pages/questionnaire.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-4.spec.ts -g "AC-5\|AC-6"` 통과 · `npm test` 전체 통과 | 완료(커밋 전) |
 
 <!-- 상태: 대기 → 진행 중 → 완료(커밋 해시) -->
 
@@ -59,4 +59,4 @@
 ## 남은 일
 - [NEEDS CLARIFICATION]으로 남은 것은 없다.
 - 2026-12-15에 사용자가 spec.md를 승인하고 plan.md를 두 단계로 나누라고 했다.
-- 이 계획의 확인을 받은 뒤 1단계 T0부터 진행한다.
+- 1단계(T0 ~ T4)와 2단계(T5 · T6)를 구현했다. 사용자 요청으로 검증은 실행하지 않았다.

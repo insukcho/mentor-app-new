@@ -5,10 +5,13 @@ import { mountBooking } from './pages/booking';
 import { mountBookingComplete } from './pages/booking-complete';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
+import { mountQuestionnaire } from './pages/questionnaire';
+import { createQuestionnaireStore } from './questionnaire/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
 const bookings = createBookingStore(localStorage);
+const questionnaires = createQuestionnaireStore(localStorage);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -30,6 +33,18 @@ function render(): void {
     // 저장되지 않은 예약이면 멘토 찾기로 보낸다. (US 1-3 plan.md 결정)
     if (!booking || !mentor) return redirect('/mentors');
     return mountBookingComplete(root, booking, mentor);
+  }
+  if (route.name === 'questionnaire') {
+    const booking = bookings.get(route.bookingId);
+    const mentor = booking && mentors.find((m) => m.name === booking.mentor);
+    // 저장되지 않은 예약이면 멘토 찾기로 보낸다. (US 1-4 plan.md 결정)
+    if (!booking || !mentor) return redirect('/mentors');
+    return mountQuestionnaire(root, booking, mentor, {
+      saved: questionnaires.get(booking.id),
+      now: new Date(),
+      onSave: (draft) => questionnaires.save(booking.id, draft, new Date()),
+      onShare: (draft) => questionnaires.share(booking.id, draft, new Date()),
+    });
   }
   mountMentorSearch(root, mentors);
 }

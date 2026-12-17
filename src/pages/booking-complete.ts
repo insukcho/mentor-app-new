@@ -4,8 +4,8 @@ import { slotDateLabel } from '../booking/slots';
 import type { Booking, Mode } from '../booking/store';
 import { mentorSummary } from './booking';
 
-const MODE_LABELS: Record<Mode, string> = { online: '온라인', offline: '대면' };
-const STATUS_LABELS: Record<Booking['status'], string> = { PENDING: '승인 대기' };
+export const MODE_LABELS: Record<Mode, string> = { online: '온라인', offline: '대면' };
+const STATUS_LABELS: Record<Booking['status'], string> = { PENDING: '승인 대기', CONFIRMED: '예약 확정' };
 
 /** 예약 요청 완료 화면 (와이어프레임 request-pending) */
 export function mountBookingComplete(root: HTMLElement, booking: Booking, mentor: Mentor): void {
