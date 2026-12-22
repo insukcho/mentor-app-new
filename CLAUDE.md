@@ -43,6 +43,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Git 규약
 
 - 사용자가 직접 커밋한다. 사용자가 그때그때 허락하지 않으면 `git commit`을 실행하지 않는다. 한 번 받은 허락은 그 커밋에만 쓴다.
+- 저장소 형상을 바꾸는 git 명령은 사용자에게 허락을 받은 뒤에만 실행한다. `commit`, `push`, `merge`, `rebase`, `reset`, `revert`, `cherry-pick`, `tag`, `branch -d`, `stash` 같은 명령이 여기에 속한다. 실행하기 전에 명령과 대상을 사용자에게 보여 준다. 한 번 받은 허락은 그 명령에만 쓴다.
+- `status`, `diff`, `log`, `show`처럼 형상을 바꾸지 않는 조회 명령은 허락 없이 실행한다.
 - 변경을 마치면 작업 트리에 남겨 두고, 무엇이 바뀌었는지 사용자에게 알린다.
 
 ## Definition of Done (구현 시)
