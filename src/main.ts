@@ -1,3 +1,4 @@
+import { createActionPlanStore } from './action-plan/store';
 import { chrisAvailability, mentorAvailability } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
@@ -5,6 +6,7 @@ import { createBookingStore } from './booking/store';
 import { createGoalStore } from './goals/store';
 import { mountBooking } from './pages/booking';
 import { mountBookingComplete } from './pages/booking-complete';
+import { mountHome } from './pages/home';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
@@ -15,6 +17,7 @@ import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from
 const root = document.querySelector<HTMLElement>('#app')!;
 const bookings = createBookingStore(localStorage);
 const questionnaires = createQuestionnaireStore(localStorage);
+const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
 
 function render(): void {
@@ -49,6 +52,12 @@ function render(): void {
       onSave: (draft) => questionnaires.save(booking.id, draft, new Date()),
       onShare: (draft) => questionnaires.share(booking.id, draft, new Date()),
     });
+  }
+  if (route.name === 'home') {
+    const plan = actionPlans.get();
+    // 저장된 액션 플랜이 없으면 멘토 찾기로 보낸다. (US 2-2 plan.md 결정)
+    if (!plan) return redirect('/mentors');
+    return mountHome(root, plan, { onToggleDone: actionPlans.toggleDone, onMoveToToday: actionPlans.moveToToday });
   }
   if (route.name === 'sessionGoals') {
     const session = sessions.find((s) => s.id === route.sessionId);

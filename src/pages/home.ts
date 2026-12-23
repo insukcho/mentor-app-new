@@ -1,0 +1,73 @@
+import { progress } from '../action-plan/progress';
+import type { ActionPlan, Goal } from '../action-plan/store';
+import { el } from '../dom';
+
+export type HomeActions = {
+  /** 체크박스를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
+  onToggleDone: (goalId: string) => ActionPlan | undefined;
+  /** [오늘로]를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
+  onMoveToToday: (goalId: string) => ActionPlan | undefined;
+};
+
+function planSummary(plan: ActionPlan): HTMLElement {
+  const { done, total, percent } = progress(plan);
+  const bar = el('progress', { max: 100, value: percent });
+  bar.setAttribute('aria-label', '액션 플랜 달성률');
+  return el(
+    'div',
+    { className: 'plan-summary' },
+    el('p', { className: 'plan-summary__title' }, `멘토링 액션 플랜 · ${plan.mentor}`),
+    el('div', { className: 'plan-summary__progress' }, bar, el('strong', {}, `${percent}%`)),
+    el('p', { className: 'plan-summary__count' }, `${total}개 중 ${done}개 완료 · 탭하면 바로 갱신`),
+  );
+}
+
+const checkboxId = (goalId: string) => `goal-${goalId}`;
+
+function goalRow(goal: Goal, onToggle: (goalId: string) => void, onMove: (goalId: string) => void): HTMLLIElement {
+  const checkbox = el('input', { type: 'checkbox', id: checkboxId(goal.id), checked: goal.done });
+  checkbox.addEventListener('change', () => onToggle(goal.id));
+  const row = el('li', { className: 'plan-goal' }, el('label', {}, checkbox, el('span', { className: 'plan-goal__text' }, goal.text)));
+  if (goal.today) {
+    row.append(el('span', { className: 'plan-goal__today' }, '오늘'));
+  } else if (!goal.done) {
+    const move = el('button', { type: 'button', className: 'plan-goal__move' }, '오늘로');
+    move.addEventListener('click', () => onMove(goal.id));
+    row.append(move);
+  }
+  return row;
+}
+
+function goalSection(id: string, title: string, rows: HTMLLIElement[]): HTMLElement {
+  const section = el(
+    'section',
+    { className: `goals goals--${id}` },
+    el('h2', { id: `goals-${id}` }, title),
+    el('ul', {}, ...rows),
+  );
+  section.setAttribute('aria-labelledby', `goals-${id}`);
+  return section;
+}
+
+/** 홈 화면 (와이어프레임 today-goals) */
+export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActions): void {
+  /** 바뀐 액션 플랜으로 다시 그리고, 다시 그리며 사라진 포커스를 바꾼 목표의 체크박스로 되돌린다. */
+  const update = (goalId: string, next: ActionPlan | undefined) => {
+    if (!next) return;
+    mountHome(root, next, actions);
+    document.getElementById(checkboxId(goalId))?.focus();
+  };
+  const row = (goal: Goal) =>
+    goalRow(
+      goal,
+      (id) => update(id, actions.onToggleDone(id)),
+      (id) => update(id, actions.onMoveToToday(id)),
+    );
+
+  root.replaceChildren(
+    el('h1', {}, '홈'),
+    planSummary(plan),
+    goalSection('today', '오늘의 목표', plan.goals.filter((goal) => goal.today).map(row)),
+    goalSection('other', '다른 목표', plan.goals.filter((goal) => !goal.today).map(row)),
+  );
+}
