@@ -5,6 +5,8 @@ import { el } from '../dom';
 export type HomeActions = {
   /** 체크박스를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
   onToggleDone: (goalId: string) => ActionPlan | undefined;
+  /** [오늘로]를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
+  onMoveToToday: (goalId: string) => ActionPlan | undefined;
 };
 
 function planSummary(plan: ActionPlan): HTMLElement {
@@ -22,14 +24,16 @@ function planSummary(plan: ActionPlan): HTMLElement {
 
 const checkboxId = (goalId: string) => `goal-${goalId}`;
 
-function goalRow(goal: Goal, onToggle: (goalId: string) => void): HTMLLIElement {
+function goalRow(goal: Goal, onToggle: (goalId: string) => void, onMove: (goalId: string) => void): HTMLLIElement {
   const checkbox = el('input', { type: 'checkbox', id: checkboxId(goal.id), checked: goal.done });
   checkbox.addEventListener('change', () => onToggle(goal.id));
   const row = el('li', { className: 'goal' }, el('label', {}, checkbox, el('span', { className: 'goal__text' }, goal.text)));
   if (goal.today) {
     row.append(el('span', { className: 'goal__today' }, '오늘'));
   } else if (!goal.done) {
-    row.append(el('button', { type: 'button', className: 'goal__move' }, '오늘로'));
+    const move = el('button', { type: 'button', className: 'goal__move' }, '오늘로');
+    move.addEventListener('click', () => onMove(goal.id));
+    row.append(move);
   }
   return row;
 }
@@ -53,7 +57,12 @@ export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActi
     mountHome(root, next, actions);
     document.getElementById(checkboxId(goalId))?.focus();
   };
-  const row = (goal: Goal) => goalRow(goal, (id) => update(id, actions.onToggleDone(id)));
+  const row = (goal: Goal) =>
+    goalRow(
+      goal,
+      (id) => update(id, actions.onToggleDone(id)),
+      (id) => update(id, actions.onMoveToToday(id)),
+    );
 
   root.replaceChildren(
     el('h1', {}, '홈'),
