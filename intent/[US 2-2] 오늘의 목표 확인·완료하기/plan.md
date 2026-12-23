@@ -26,7 +26,7 @@
 | T1 | 액션 플랜 저장소와 달성률 · localStorage(`mentoring.actionPlan`)에 `{ mentor, goals: [{ id, text, done, today }] }`로 저장한다 · `toggleDone(id)` · `moveToToday(id)` · `progress(plan)`은 `{ done, total, percent }`를 돌려주고 `percent`는 반올림한 정수다 · 저장소를 주입받아 단위 테스트한다 | `src/action-plan/store.ts` · `src/action-plan/progress.ts` · `tests/unit/action-plan/store.test.ts` · `tests/unit/action-plan/progress.test.ts` | `npm run test:unit` · `npm run typecheck` 통과 | 완료(c82fcdb) |
 | T2 | 홈 화면 · `/home` 라우트 · "멘토링 액션 플랜 · Mina" · 진행 막대 · "25%" · "4개 중 1개 완료 · 탭하면 바로 갱신" · "오늘의 목표"(`today`)와 "다른 목표"(나머지)로 나눈다 · 오늘의 목표 줄에 "오늘"을 보인다 · 완료하지 않은 다른 목표에만 [오늘로]를 보인다 · 완료한 목표는 취소선으로 보인다 · 스마트폰 폭에서 줄이 넘치지 않게 스타일을 더한다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/home.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-1"` 통과 | 완료(8a049f9) |
 | T3 | 완료 표시와 취소 · 체크박스를 탭하면 `toggleDone`으로 저장하고 체크 · 취소선 · 달성률을 바로 다시 그린다 | `src/pages/home.ts` | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-2\|AC-3"` 통과 | 완료(ca341c3) |
-| T4 | 오늘로 옮기기 · [오늘로]를 탭하면 `moveToToday`로 저장하고 그 목표를 "오늘의 목표" 아래로 옮긴다 · 이미 있던 오늘의 목표는 그대로 둔다 | `src/pages/home.ts` | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-4"` 통과 · `npx playwright test tests/e2e/US-2-2.spec.ts` · `npm run test:unit` · `npm run typecheck` 통과 | 완료 |
+| T4 | 오늘로 옮기기 · [오늘로]를 탭하면 `moveToToday`로 저장하고 그 목표를 "오늘의 목표" 아래로 옮긴다 · 이미 있던 오늘의 목표는 그대로 둔다 | `src/pages/home.ts` | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-4"` 통과 · `npx playwright test tests/e2e/US-2-2.spec.ts` · `npm run test:unit` · `npm run typecheck` 통과 | 완료(8b8adf6) |
 
 <!-- 상태: 대기 → 진행 중 → 완료(커밋 해시) -->
 
