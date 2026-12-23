@@ -26,6 +26,10 @@ describe('matchRoute · 주소를 화면으로 바꾼다', () => {
     expect(matchRoute('/bookings/b-201/questionnaire')).toEqual({ name: 'questionnaire', bookingId: 'b-201' });
   });
 
+  it.each(['/home', '/home/'])('%s는 홈 화면이다', (path) => {
+    expect(matchRoute(path)).toEqual({ name: 'home' });
+  });
+
   it('알 수 없는 경로는 멘토 찾기로 본다', () => {
     expect(matchRoute('/mentors/Mina/extra')).toEqual({ name: 'search' });
   });
