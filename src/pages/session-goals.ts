@@ -15,7 +15,7 @@ export type SessionGoalsInput = {
 
 /** 목표 입력칸 · [저장] · 빈 목표 안내를 묶은 폼. 새 목표와 편집이 함께 쓴다. */
 function goalForm(input: HTMLInputElement, errorId: string, onSubmit: (text: string) => SaveResult): HTMLFormElement {
-  const error = el('p', { id: errorId, className: 'goal-error', hidden: true }, '목표를 입력해 주세요');
+  const error = el('p', { id: errorId, className: 'goal-error' });
   error.setAttribute('role', 'alert');
   input.setAttribute('aria-describedby', errorId);
 
@@ -29,7 +29,7 @@ function goalForm(input: HTMLInputElement, errorId: string, onSubmit: (text: str
     event.preventDefault();
     const result = onSubmit(input.value);
     const empty = !result.ok && result.reason === 'empty';
-    error.hidden = !empty;
+    error.textContent = empty ? '목표를 입력해 주세요' : '';
     input.setAttribute('aria-invalid', String(empty));
     if (empty) input.focus();
   });
