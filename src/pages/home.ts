@@ -2,6 +2,11 @@ import { progress } from '../action-plan/progress';
 import type { ActionPlan, Goal } from '../action-plan/store';
 import { el } from '../dom';
 
+export type HomeActions = {
+  /** 체크박스를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
+  onToggleDone: (goalId: string) => ActionPlan | undefined;
+};
+
 function planSummary(plan: ActionPlan): HTMLElement {
   const { done, total, percent } = progress(plan);
   const bar = el('progress', { max: 100, value: percent });
@@ -15,8 +20,11 @@ function planSummary(plan: ActionPlan): HTMLElement {
   );
 }
 
-function goalRow(goal: Goal): HTMLLIElement {
-  const checkbox = el('input', { type: 'checkbox', checked: goal.done });
+const checkboxId = (goalId: string) => `goal-${goalId}`;
+
+function goalRow(goal: Goal, onToggle: (goalId: string) => void): HTMLLIElement {
+  const checkbox = el('input', { type: 'checkbox', id: checkboxId(goal.id), checked: goal.done });
+  checkbox.addEventListener('change', () => onToggle(goal.id));
   const row = el('li', { className: 'goal' }, el('label', {}, checkbox, el('span', { className: 'goal__text' }, goal.text)));
   if (goal.today) {
     row.append(el('span', { className: 'goal__today' }, '오늘'));
@@ -26,23 +34,31 @@ function goalRow(goal: Goal): HTMLLIElement {
   return row;
 }
 
-function goalSection(id: string, title: string, goals: Goal[]): HTMLElement {
+function goalSection(id: string, title: string, rows: HTMLLIElement[]): HTMLElement {
   const section = el(
     'section',
     { className: `goals goals--${id}` },
     el('h2', { id: `goals-${id}` }, title),
-    el('ul', {}, ...goals.map(goalRow)),
+    el('ul', {}, ...rows),
   );
   section.setAttribute('aria-labelledby', `goals-${id}`);
   return section;
 }
 
 /** 홈 화면 (와이어프레임 today-goals) */
-export function mountHome(root: HTMLElement, plan: ActionPlan): void {
+export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActions): void {
+  /** 바뀐 액션 플랜으로 다시 그리고, 다시 그리며 사라진 포커스를 바꾼 목표의 체크박스로 되돌린다. */
+  const update = (goalId: string, next: ActionPlan | undefined) => {
+    if (!next) return;
+    mountHome(root, next, actions);
+    document.getElementById(checkboxId(goalId))?.focus();
+  };
+  const row = (goal: Goal) => goalRow(goal, (id) => update(id, actions.onToggleDone(id)));
+
   root.replaceChildren(
     el('h1', {}, '홈'),
     planSummary(plan),
-    goalSection('today', '오늘의 목표', plan.goals.filter((goal) => goal.today)),
-    goalSection('other', '다른 목표', plan.goals.filter((goal) => !goal.today)),
+    goalSection('today', '오늘의 목표', plan.goals.filter((goal) => goal.today).map(row)),
+    goalSection('other', '다른 목표', plan.goals.filter((goal) => !goal.today).map(row)),
   );
 }
