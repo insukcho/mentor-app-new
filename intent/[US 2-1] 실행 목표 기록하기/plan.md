@@ -45,4 +45,5 @@
 
 ## 남은 일
 - [NEEDS CLARIFICATION]으로 남은 것은 없다.
-- 사용자가 spec.md(AC-1 ~ AC-6)와 이 plan.md를 확인하면 T0부터 시작한다.
+- 2026-12-22에 사용자가 spec.md(AC-1 ~ AC-6)를 승인했다.
+- 사용자가 이 plan.md를 확인하면 T0부터 시작한다.
