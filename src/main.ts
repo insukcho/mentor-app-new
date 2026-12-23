@@ -1,17 +1,21 @@
 import { chrisAvailability, mentorAvailability } from './data/availability';
 import { mentors } from './data/mentors';
+import { sessions } from './data/sessions';
 import { createBookingStore } from './booking/store';
+import { createGoalStore } from './goals/store';
 import { mountBooking } from './pages/booking';
 import { mountBookingComplete } from './pages/booking-complete';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
+import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
 const bookings = createBookingStore(localStorage);
 const questionnaires = createQuestionnaireStore(localStorage);
+const goals = createGoalStore(localStorage);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -44,6 +48,16 @@ function render(): void {
       now: new Date(),
       onSave: (draft) => questionnaires.save(booking.id, draft, new Date()),
       onShare: (draft) => questionnaires.share(booking.id, draft, new Date()),
+    });
+  }
+  if (route.name === 'sessionGoals') {
+    const session = sessions.find((s) => s.id === route.sessionId);
+    // 없는 세션이면 멘토 찾기로 보낸다. (US 2-1 plan.md 결정)
+    if (!session) return redirect('/mentors');
+    return mountSessionGoals(root, session, {
+      goals: () => goals.get(session.id),
+      onAdd: (text) => goals.add(session.id, text),
+      onUpdate: (index, text) => goals.update(session.id, index, text),
     });
   }
   mountMentorSearch(root, mentors);
