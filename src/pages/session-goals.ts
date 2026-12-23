@@ -9,6 +9,8 @@ export type SessionGoalsInput = {
   goals: () => string[];
   /** 아래 입력칸의 [저장]을 누르면 부른다. */
   onAdd: (text: string) => SaveResult;
+  /** 편집 중인 목표 줄의 [저장]을 누르면 부른다. */
+  onUpdate: (index: number, text: string) => SaveResult;
 };
 
 /** 목표 입력칸 · [저장] · 빈 목표 안내를 묶은 폼. 새 목표와 편집이 함께 쓴다. */
@@ -56,11 +58,35 @@ export function mountSessionGoals(root: HTMLElement, session: Session, input: Se
     return result;
   });
 
-  const goalRow = (goal: string): HTMLLIElement =>
-    el('li', { className: 'goal' }, el('span', {}, goal), el('button', { type: 'button', className: 'goal__edit' }, '편집'));
+  // 편집은 한 번에 한 줄만 한다. 줄 요소를 들고 있어 새 목표를 저장해도 고치던 문구가 남는다.
+  let editing: { index: number; row: HTMLLIElement } | undefined;
+
+  const goalRow = (goal: string, index: number): HTMLLIElement => {
+    const edit = el('button', { type: 'button', className: 'goal__edit' }, '편집');
+    edit.addEventListener('click', () => startEdit(goal, index));
+    return el('li', { className: 'goal' }, el('span', {}, goal), edit);
+  };
+
+  // 목표 줄을 지금 문구가 채워진 입력칸과 [저장]으로 바꾼다. (US-2-1/AC-4 · AC-5)
+  const startEdit = (goal: string, index: number) => {
+    const text = el('input', { type: 'text', value: goal });
+    text.setAttribute('aria-label', '목표 수정');
+    const form = goalForm(text, 'edit-goal-error', (value) => {
+      const result = input.onUpdate(index, value);
+      if (result.ok) {
+        editing = undefined;
+        refresh();
+        list.children[index]?.querySelector('button')?.focus();
+      }
+      return result;
+    });
+    editing = { index, row: el('li', { className: 'goal-editing' }, form) };
+    refresh();
+    text.focus();
+  };
 
   const refresh = () => {
-    list.replaceChildren(...input.goals().map(goalRow));
+    list.replaceChildren(...input.goals().map((goal, i) => (editing?.index === i ? editing.row : goalRow(goal, i))));
   };
   refresh();
 

@@ -57,6 +57,7 @@ function render(): void {
     return mountSessionGoals(root, session, {
       goals: () => goals.get(session.id),
       onAdd: (text) => goals.add(session.id, text),
+      onUpdate: (index, text) => goals.update(session.id, index, text),
     });
   }
   mountMentorSearch(root, mentors);
