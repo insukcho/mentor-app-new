@@ -42,10 +42,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Git 규약
 
-- 사용자가 직접 커밋한다. 사용자가 그때그때 허락하지 않으면 `git commit`을 실행하지 않는다. 한 번 받은 허락은 그 커밋에만 쓴다.
-- 저장소 형상을 바꾸는 git 명령은 사용자에게 허락을 받은 뒤에만 실행한다. `commit`, `push`, `merge`, `rebase`, `reset`, `revert`, `cherry-pick`, `tag`, `branch -d`, `stash` 같은 명령이 여기에 속한다. 실행하기 전에 명령과 대상을 사용자에게 보여 준다. 한 번 받은 허락은 그 명령에만 쓴다.
+- `main`에는 PR 필수 ruleset이 있어 바로 push할 수 없다. 구현은 작업 브랜치(예: `feat/us-2-1-2-2`)에서 하고 PR로 `main`에 합친다.
+- Claude는 확인받은 plan.md의 태스크를 마칠 때마다 그 태스크의 변경만 커밋하고 작업 브랜치에 push한다. 허락을 따로 받지 않는다. 커밋 메시지에 `Co-Authored-By` 줄을 넣지 않는다.
+- 작업 브랜치를 만들 때는 브랜치 이름을 사용자에게 알린다. `main`에서 직접 커밋하거나 `main`에 push하지 않는다.
+- 그 밖에 저장소 형상을 바꾸는 git 명령은 사용자에게 허락을 받은 뒤에만 실행한다. `merge`, `rebase`, `reset`, `revert`, `cherry-pick`, `tag`, `branch -d`, `stash`, force push 같은 명령이 여기에 속한다. PR merge도 여기에 속한다. 실행하기 전에 명령과 대상을 사용자에게 보여 준다. 한 번 받은 허락은 그 명령에만 쓴다.
 - `status`, `diff`, `log`, `show`처럼 형상을 바꾸지 않는 조회 명령은 허락 없이 실행한다.
-- 변경을 마치면 작업 트리에 남겨 두고, 무엇이 바뀌었는지 사용자에게 알린다.
+- 커밋한 뒤에는 커밋 해시와 바뀐 내용을 사용자에게 알리고, plan.md의 태스크 상태에 커밋 해시를 적는다.
 
 ## Definition of Done (구현 시)
 
