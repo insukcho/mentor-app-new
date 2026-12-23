@@ -44,6 +44,7 @@ const todayMark = (row: Locator) => row.getByText('오늘', { exact: true });
 async function expectProgress(page: Page, percent: string, count: string) {
   await expect(page.getByText(percent, { exact: true })).toBeVisible();
   await expect(page.getByText(count)).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', percent.replace('%', ''));
 }
 
 async function expectStruck(page: Page, text: string, struck: boolean) {
@@ -63,6 +64,8 @@ test('AC-1 · 오늘의 목표 확인: 달성률과 오늘의 목표, 다른 목
   await expect(otherGoals(page).getByRole('listitem')).toHaveCount(3);
   await expect(goalRow(otherGoals(page), DOC)).toBeVisible();
   await expectStruck(page, DOC, true);
+  await expectStruck(page, BOOK, false);
+  await expectStruck(page, RESUME, false);
   await expect(moveButton(goalRow(otherGoals(page), DOC))).toHaveCount(0);
   await expect(moveButton(goalRow(otherGoals(page), BOOK))).toBeVisible();
   await expect(moveButton(goalRow(otherGoals(page), RESUME))).toBeVisible();

@@ -28,8 +28,6 @@
 | T3 | 완료 표시와 취소 · 체크박스를 탭하면 `toggleDone`으로 저장하고 체크 · 취소선 · 달성률을 바로 다시 그린다 | `src/pages/home.ts` | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-2\|AC-3"` 통과 | 완료(ca341c3) |
 | T4 | 오늘로 옮기기 · [오늘로]를 탭하면 `moveToToday`로 저장하고 그 목표를 "오늘의 목표" 아래로 옮긴다 · 이미 있던 오늘의 목표는 그대로 둔다 | `src/pages/home.ts` | `npx playwright test tests/e2e/US-2-2.spec.ts -g "AC-4"` 통과 · `npx playwright test tests/e2e/US-2-2.spec.ts` · `npm run test:unit` · `npm run typecheck` 통과 | 완료(8b8adf6) |
 
-<!-- 상태: 대기 → 진행 중 → 완료(커밋 해시) -->
-
 ## 결정
 - 스택은 ADR 0001대로 바꾸지 않는다. 서버가 없으므로 액션 플랜은 localStorage에 저장한다. (intent.md "정한 것")
 - 액션 플랜을 만드는 기능은 범위 밖이므로 `actionPlan`은 인수 테스트가 localStorage에 직접 넣는다. 앱에는 액션 플랜을 만드는 기능을 만들지 않는다. US 1-4의 확정 예약과 같은 방식이다.
@@ -42,9 +40,11 @@
 - 진행 막대는 `<progress>`로 두고 "25%" 문구를 함께 보인다.
 - 완료한 오늘의 목표도 "오늘의 목표" 아래에 남는다. 와이어프레임에서 완료한 "사내 코드 리뷰 리드 참여"가 "오늘의 목표" 아래에 있다.
 - 오늘의 목표 줄의 "오늘"은 버튼이 아닌 표시다. 오늘의 목표를 되돌리는 기능은 범위 밖이다.
+- 폭 480px 이하에서는 `main`의 바깥 여백과 테두리를 없애고 안쪽 여백을 16px로 줄인다. 이 스타일은 홈 화면뿐 아니라 모든 화면에 적용된다.
+- US 2-1도 `.goal` 클래스를 쓰므로 홈 화면의 목표 줄은 `.plan-goal` 클래스를 쓴다.
 
 ## 남은 일
 - [NEEDS CLARIFICATION]으로 남은 것은 없다.
 - 2026-12-22에 사용자가 spec.md(AC-1 ~ AC-4)를 승인했다.
 - 2026-12-22에 사용자가 이 plan.md로 개발을 시작하라고 했다. `feat/us-2-2` 브랜치에 먼저 만든 구현이 있지만, 사용자 결정으로 `feat/story-2-2` 브랜치에서 처음부터 새로 구현한다.
-- US 2-1 plan.md도 확인을 기다린다. 두 스토리 모두 `src/router.ts` · `src/main.ts` · `index.html`을 고치므로, 먼저 구현하는 스토리를 정해야 한다.
+- US 2-1이 PR #4로 `main`에 먼저 합쳐졌다. `feat/story-2-2`에 `main`을 merge해 충돌을 풀었다.
