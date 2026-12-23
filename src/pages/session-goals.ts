@@ -1,7 +1,7 @@
 import { slotLabel } from '../booking/slots';
 import type { Session } from '../data/sessions';
 import { el } from '../dom';
-import type { SaveResult } from '../goals/store';
+import { MAX_GOALS, type SaveResult } from '../goals/store';
 import { MODE_LABELS } from './booking-complete';
 
 export type SessionGoalsInput = {
@@ -58,6 +58,9 @@ export function mountSessionGoals(root: HTMLElement, session: Session, input: Se
     return result;
   });
 
+  const fullNotice = el('p', { className: 'goal-full' }, `목표는 ${MAX_GOALS}개까지 기록할 수 있어요`);
+  fullNotice.setAttribute('role', 'status');
+
   // 편집은 한 번에 한 줄만 한다. 줄 요소를 들고 있어 새 목표를 저장해도 고치던 문구가 남는다.
   let editing: { index: number; row: HTMLLIElement } | undefined;
 
@@ -86,9 +89,14 @@ export function mountSessionGoals(root: HTMLElement, session: Session, input: Se
   };
 
   const refresh = () => {
-    list.replaceChildren(...input.goals().map((goal, i) => (editing?.index === i ? editing.row : goalRow(goal, i))));
+    const goals = input.goals();
+    list.replaceChildren(...goals.map((goal, i) => (editing?.index === i ? editing.row : goalRow(goal, i))));
+    // 목표가 3개면 새 목표를 받지 않고 안내를 보인다. (US-2-1/AC-6)
+    const full = goals.length >= MAX_GOALS;
+    addForm.hidden = full;
+    fullNotice.hidden = !full;
   };
   refresh();
 
-  root.replaceChildren(el('h1', {}, '세션 내역'), summary, heading, list, addForm);
+  root.replaceChildren(el('h1', {}, '세션 내역'), summary, heading, list, addForm, fullNotice);
 }
