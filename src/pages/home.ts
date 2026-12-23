@@ -27,11 +27,11 @@ const checkboxId = (goalId: string) => `goal-${goalId}`;
 function goalRow(goal: Goal, onToggle: (goalId: string) => void, onMove: (goalId: string) => void): HTMLLIElement {
   const checkbox = el('input', { type: 'checkbox', id: checkboxId(goal.id), checked: goal.done });
   checkbox.addEventListener('change', () => onToggle(goal.id));
-  const row = el('li', { className: 'goal' }, el('label', {}, checkbox, el('span', { className: 'goal__text' }, goal.text)));
+  const row = el('li', { className: 'plan-goal' }, el('label', {}, checkbox, el('span', { className: 'plan-goal__text' }, goal.text)));
   if (goal.today) {
-    row.append(el('span', { className: 'goal__today' }, '오늘'));
+    row.append(el('span', { className: 'plan-goal__today' }, '오늘'));
   } else if (!goal.done) {
-    const move = el('button', { type: 'button', className: 'goal__move' }, '오늘로');
+    const move = el('button', { type: 'button', className: 'plan-goal__move' }, '오늘로');
     move.addEventListener('click', () => onMove(goal.id));
     row.append(move);
   }

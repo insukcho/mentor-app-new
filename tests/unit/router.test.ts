@@ -30,6 +30,10 @@ describe('matchRoute · 주소를 화면으로 바꾼다', () => {
     expect(matchRoute(path)).toEqual({ name: 'home' });
   });
 
+  it('/sessions/s-101은 세션 내역 화면이다', () => {
+    expect(matchRoute('/sessions/s-101')).toEqual({ name: 'sessionGoals', sessionId: 's-101' });
+  });
+
   it('알 수 없는 경로는 멘토 찾기로 본다', () => {
     expect(matchRoute('/mentors/Mina/extra')).toEqual({ name: 'search' });
   });
