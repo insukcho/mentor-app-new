@@ -1,8 +1,11 @@
 import { progress } from '../action-plan/progress';
 import type { ActionPlan, Goal } from '../action-plan/store';
+import { isTodayGoal } from '../action-plan/today';
 import { el } from '../dom';
 
 export type HomeActions = {
+  /** 지금 시각. 기간이 있는 목표가 오늘의 목표인지 판단할 때 쓴다. */
+  now: () => Date;
   /** 체크박스를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
   onToggleDone: (goalId: string) => ActionPlan | undefined;
   /** [오늘로]를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
@@ -24,11 +27,11 @@ function planSummary(plan: ActionPlan): HTMLElement {
 
 const checkboxId = (goalId: string) => `goal-${goalId}`;
 
-function goalRow(goal: Goal, onToggle: (goalId: string) => void, onMove: (goalId: string) => void): HTMLLIElement {
+function goalRow(goal: Goal, today: boolean, onToggle: (goalId: string) => void, onMove: (goalId: string) => void): HTMLLIElement {
   const checkbox = el('input', { type: 'checkbox', id: checkboxId(goal.id), checked: goal.done });
   checkbox.addEventListener('change', () => onToggle(goal.id));
   const row = el('li', { className: 'plan-goal' }, el('label', {}, checkbox, el('span', { className: 'plan-goal__text' }, goal.text)));
-  if (goal.today) {
+  if (today) {
     row.append(el('span', { className: 'plan-goal__today' }, '오늘'));
   } else if (!goal.done) {
     const move = el('button', { type: 'button', className: 'plan-goal__move' }, '오늘로');
@@ -57,9 +60,12 @@ export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActi
     mountHome(root, next, actions);
     document.getElementById(checkboxId(goalId))?.focus();
   };
+  const now = actions.now();
+  const isToday = (goal: Goal) => isTodayGoal(goal, now);
   const row = (goal: Goal) =>
     goalRow(
       goal,
+      isToday(goal),
       (id) => update(id, actions.onToggleDone(id)),
       (id) => update(id, actions.onMoveToToday(id)),
     );
@@ -67,7 +73,7 @@ export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActi
   root.replaceChildren(
     el('h1', {}, '홈'),
     planSummary(plan),
-    goalSection('today', '오늘의 목표', plan.goals.filter((goal) => goal.today).map(row)),
-    goalSection('other', '다른 목표', plan.goals.filter((goal) => !goal.today).map(row)),
+    goalSection('today', '오늘의 목표', plan.goals.filter(isToday).map(row)),
+    goalSection('other', '다른 목표', plan.goals.filter((goal) => !isToday(goal)).map(row)),
   );
 }

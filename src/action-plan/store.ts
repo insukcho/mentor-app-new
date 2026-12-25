@@ -7,6 +7,10 @@ export type Goal = {
   done: boolean;
   /** 멘티가 고른 오늘의 목표인지 표시한다. 날짜가 바뀌어도 남는다. */
   today: boolean;
+  /** 시작일. "2026-12-14". 기간을 정하지 않은 목표에는 없다. (US 2-3) */
+  from?: string;
+  /** 마감일. "2026-12-20" */
+  due?: string;
 };
 
 export type ActionPlan = {

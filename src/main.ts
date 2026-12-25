@@ -57,7 +57,11 @@ function render(): void {
     const plan = actionPlans.get();
     // 저장된 액션 플랜이 없으면 멘토 찾기로 보낸다. (US 2-2 plan.md 결정)
     if (!plan) return redirect('/mentors');
-    return mountHome(root, plan, { onToggleDone: actionPlans.toggleDone, onMoveToToday: actionPlans.moveToToday });
+    return mountHome(root, plan, {
+      now: () => new Date(),
+      onToggleDone: actionPlans.toggleDone,
+      onMoveToToday: actionPlans.moveToToday,
+    });
   }
   if (route.name === 'sessionGoals') {
     const session = sessions.find((s) => s.id === route.sessionId);
