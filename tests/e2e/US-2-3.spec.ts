@@ -1,0 +1,195 @@
+import { test, expect, type Page } from '@playwright/test';
+import { goals as periodGoals, settings } from '../fixtures/goals';
+
+// [US 2-3] 실행 목표 알림 받기 · intent/[US 2-3] 실행 목표 알림 받기/spec.md
+// 데이터: AC-1 · AC-10은 tests/fixtures/goals.ts, 나머지는 mock-data-dev.md의 "US 2-3 · 알림"과 "US 2-2 · 오늘의 목표" fixture
+
+const REVIEW = '사내 코드 리뷰 리드 참여';
+
+const actionPlan = {
+  mentor: 'Mina',
+  goals: [
+    { id: 'g1', text: '주 1회 아키텍처 문서 작성', done: true, today: false },
+    { id: 'g2', text: REVIEW, done: false, today: true },
+    { id: 'g3', text: '시스템 설계 책 1장씩 읽기', done: false, today: false },
+    { id: 'g4', text: '이력서 프로젝트 3개 정리', done: false, today: false },
+  ],
+};
+
+/** 오늘의 목표를 모두 완료한 액션 플랜 */
+const donePlan = { ...actionPlan, goals: actionPlan.goals.map((goal) => (goal.today ? { ...goal, done: true } : goal)) };
+
+/** tests/fixtures/goals.ts의 목표를 액션 플랜으로 옮긴 것 */
+const periodPlan = {
+  mentor: 'Mina',
+  goals: periodGoals.map(({ title, ...goal }) => ({ ...goal, text: title, today: false })),
+};
+
+/** mock-data-dev.md의 reminderSetting. MON · WED · FRI를 "월" · "수" · "금"으로 적는다. */
+const reminderSetting = { days: ['월', '수', '금'], time: '08:30' };
+
+type Setup = { now: string; path: string; plan: object; setting?: object };
+
+/** 시계를 서울 시각 now에 두고 저장된 데이터를 넣은 뒤 화면을 연다. 키가 없을 때만 넣어 새로 고침에도 지워지지 않게 한다. */
+async function open(page: Page, { now, path, plan, setting }: Setup) {
+  await page.addInitScript(
+    (entries) => {
+      for (const [key, value] of entries) {
+        if (value && !localStorage.getItem(key)) localStorage.setItem(key, value);
+      }
+    },
+    [
+      ['mentoring.actionPlan', JSON.stringify(plan)],
+      ['mentoring.reminderSetting', setting ? JSON.stringify(setting) : ''],
+    ],
+  );
+  await page.clock.install({ time: new Date(`${now}:00+09:00`) });
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+}
+
+const heading = (page: Page) => page.getByRole('heading', { name: '알림 설정', exact: true });
+/** 알림 배너는 탭할 수 있는 버튼이다. 미리보기 카드는 버튼이 아니다. */
+const banner = (page: Page) => page.getByRole('button', { name: '탭하면 액션 플랜 화면으로 이동' });
+const preview = (page: Page) => page.getByRole('region', { name: '알림 미리보기' });
+const day = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const time = (page: Page) => page.getByLabel('시간', { exact: true });
+
+async function expectDays(page: Page, selected: string[]) {
+  for (const name of ['월', '화', '수', '목', '금', '토', '일']) {
+    await expect(day(page, name)).toHaveAttribute('aria-pressed', String(selected.includes(name)));
+  }
+}
+
+// AC: US-2-3/AC-1
+test('AC-1 · 실행 목표 알림: 수요일 21:30이 되면 남은 목표 3개를 배너로 안내한다', async ({ page }) => {
+  await open(page, { now: '2026-12-16T21:29', path: '/home', plan: periodPlan, setting: settings });
+  await expect(banner(page)).toHaveCount(0);
+
+  await page.clock.runFor('01:05');
+
+  await expect(banner(page)).toContainText('멘토링 · 수 21:30');
+  await expect(banner(page)).toContainText('오늘 실천할 멘토링 목표가 3개 남아 있어요!');
+});
+
+// AC: US-2-3/AC-2
+test('AC-2 · 요일과 시간 바꾸기: 바꾼 요일과 시간이 미리보기에 보이고 새로 고침해도 남는다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan });
+  await day(page, '화').click();
+  await day(page, '목').click();
+  await time(page).fill('09:00');
+
+  await expectDays(page, ['월', '수', '금']);
+  await expect(preview(page)).toContainText('멘토링 · 월 09:00');
+
+  await page.reload();
+  await expectDays(page, ['월', '수', '금']);
+  await expect(time(page)).toHaveValue('09:00');
+});
+
+// AC: US-2-3/AC-3
+test('AC-3 · 기본 알림 설정 확인: 홈에서 열면 평일 08:30과 미리보기가 보인다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:00', path: '/home', plan: actionPlan });
+  await page.getByRole('link', { name: '알림 설정' }).click();
+
+  await expect(page).toHaveURL(/\/reminders$/);
+  await expect(heading(page)).toBeVisible();
+  await expectDays(page, ['월', '화', '수', '목', '금']);
+  await expect(time(page)).toHaveValue('08:30');
+  await expect(page.getByText('내 현지 시간 (서울, UTC+9)')).toBeVisible();
+  await expect(preview(page)).toContainText('멘토링 · 월 08:30');
+  await expect(preview(page)).toContainText('오늘 실천할 멘토링 목표가 1개 남아 있어요!');
+  await expect(preview(page)).toContainText('탭하면 액션 플랜 화면으로 이동');
+  await expect(page.getByText('오늘의 미완료 목표가 없으면 알림을 보내지 않습니다.')).toBeVisible();
+});
+
+// AC: US-2-3/AC-4
+test('AC-4 · 알림에서 액션 플랜으로 이동: 배너를 탭하면 홈이 열리고 배너가 사라진다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:30', path: '/mentors', plan: actionPlan, setting: reminderSetting });
+  await banner(page).click();
+
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('region', { name: '오늘의 목표' }).getByText(REVIEW)).toBeVisible();
+  await expect(banner(page)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-5
+test('AC-5 · 미완료 목표가 없으면 알림 없음: 08:30이 되어도 배너가 보이지 않는다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: donePlan, setting: reminderSetting });
+  await expect(heading(page)).toBeVisible();
+
+  await page.clock.runFor('31:00');
+
+  await expect(banner(page)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-6
+test('AC-6 · 고르지 않은 요일에는 알림 없음: 화요일 08:30이 되어도 배너가 보이지 않는다', async ({ page }) => {
+  await open(page, { now: '2026-12-08T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await expect(heading(page)).toBeVisible();
+
+  await page.clock.runFor('31:00');
+
+  await expect(banner(page)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-7
+test('AC-7 · 놓친 알림을 같은 날 한 번 받기: 09:10에 열면 보이고 새로 고침하면 보이지 않는다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T09:10', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await expect(banner(page)).toContainText('멘토링 · 월 08:30');
+  await expect(banner(page)).toContainText('오늘 실천할 멘토링 목표가 1개 남아 있어요!');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '홈', exact: true })).toBeVisible();
+  await page.clock.runFor('01:00');
+  await expect(banner(page)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-8
+test('AC-8 · 이미 지난 시각으로 바꾸면 다음 알림부터 받기: 오늘은 배너가 보이지 않는다', async ({ page }) => {
+  const setting = { ...reminderSetting, time: '09:30' };
+  await open(page, { now: '2026-12-07T09:00', path: '/reminders', plan: actionPlan, setting });
+  await time(page).fill('08:30');
+
+  await expect(preview(page)).toContainText('멘토링 · 수 08:30');
+  await page.clock.runFor('01:00');
+  await expect(banner(page)).toHaveCount(0);
+
+  await page.reload();
+  await expect(time(page)).toHaveValue('08:30');
+  await page.clock.runFor('01:00');
+  await expect(banner(page)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-9
+test('AC-9 · 보낼 알림이 없는 미리보기: 요일을 모두 풀면 카드 대신 안내가 보인다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  for (const name of reminderSetting.days) await day(page, name).click();
+
+  await expectDays(page, []);
+  await expect(preview(page).getByText('보낼 알림이 없습니다.')).toBeVisible();
+  await expect(preview(page).getByText('탭하면 액션 플랜 화면으로 이동')).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-9
+test('AC-9 · 보낼 알림이 없는 미리보기: 오늘의 목표를 모두 완료했으면 같은 안내가 보인다', async ({ page }) => {
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: donePlan, setting: reminderSetting });
+
+  await expect(preview(page).getByText('보낼 알림이 없습니다.')).toBeVisible();
+  await expect(preview(page).getByText('탭하면 액션 플랜 화면으로 이동')).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-10
+test('AC-10 · 기간 안의 목표를 홈에서 보기: 오늘이 기간 안인 목표만 오늘의 목표에 보인다', async ({ page }) => {
+  await open(page, { now: '2026-12-16T21:00', path: '/home', plan: periodPlan, setting: settings });
+  const checkboxes = (name: string) => page.getByRole('region', { name }).getByRole('checkbox');
+
+  await expect(checkboxes('오늘의 목표')).toHaveCount(5);
+  for (const title of ['DDIA 3장', 'README 정리', '회고 발표', '이력서 갱신', '리뷰 질문']) {
+    await expect(page.getByRole('region', { name: '오늘의 목표' }).getByRole('checkbox', { name: title })).toBeVisible();
+  }
+  await expect(checkboxes('다른 목표')).toHaveCount(2);
+  for (const title of ['알고리즘 3문제', '블로그 초안']) {
+    await expect(page.getByRole('region', { name: '다른 목표' }).getByRole('checkbox', { name: title })).toBeVisible();
+  }
+});
