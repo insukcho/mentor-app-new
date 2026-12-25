@@ -1,5 +1,5 @@
 import { createActionPlanStore } from './action-plan/store';
-import { chrisAvailability, mentorAvailability } from './data/availability';
+import { chrisAvailability, mentorSlotsOf } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
 import { createBookingStore } from './booking/store';
@@ -28,7 +28,7 @@ function render(): void {
     if (!mentor) return redirect('/mentors');
     if (route.name === 'profile') return mountMentorProfile(root, mentor);
     return mountBooking(root, mentor, {
-      mentorSlots: mentorAvailability[mentor.name] ?? [],
+      mentorSlots: mentorSlotsOf(mentor.name),
       chrisSlots: chrisAvailability,
       now: new Date(),
       onRequest: (request) => navigate(bookingCompletePath(bookings.request(request).id)),
