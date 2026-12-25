@@ -41,3 +41,27 @@ export function isActiveOn(goal: GoalPeriod, now: Date): boolean {
   const { date } = seoulClock(now);
   return goal.from <= date && date <= goal.due;
 }
+
+/** 설정을 바꾼 시각까지 함께 보는 알림 상태 */
+export type ReminderState = {
+  settings: ReminderSettings & { savedAt?: string };
+  /** 마지막으로 알림을 확인한 서울 날짜 */
+  checkedOn: string | null;
+};
+
+/** 지금 알릴 차례인지 판단한다. 하루에 한 번만 알리고, 이미 지난 시각으로 바꾼 날은 건너뛴다. (US-2-3/AC-7 · AC-8) */
+export function isReminderDue({ settings, checkedOn }: ReminderState, now: Date): boolean {
+  if (!isNotifyDay(settings, now) || !isNotifyTime(settings, now)) return false;
+  const { date } = seoulClock(now);
+  if (checkedOn === date) return false;
+  return !settings.savedAt || Date.parse(settings.savedAt) <= Date.parse(`${date}T${settings.time}:00+09:00`);
+}
+
+/** 다음 알림이 갈 요일. 고른 요일이 없으면 없다. (US-2-3/AC-2 · AC-8 · AC-9) */
+export function nextNotifyWeekday({ settings, checkedOn }: ReminderState, now: Date): string | undefined {
+  const { date, weekday } = seoulClock(now);
+  const todayLeft = isNotifyDay(settings, now) && !isNotifyTime(settings, now) && checkedOn !== date;
+  if (todayLeft) return weekday;
+  const today = WEEKDAYS.indexOf(weekday);
+  return WEEKDAYS.map((_, i) => WEEKDAYS[(today + 1 + i) % 7]).find((day) => settings.days.includes(day));
+}

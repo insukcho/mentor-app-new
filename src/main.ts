@@ -1,4 +1,5 @@
 import { createActionPlanStore } from './action-plan/store';
+import { remainingToday } from './action-plan/today';
 import { chrisAvailability, mentorSlotsOf } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
@@ -12,6 +13,8 @@ import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
+import { startReminderBanner } from './reminder/banner';
+import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -19,6 +22,7 @@ const bookings = createBookingStore(localStorage);
 const questionnaires = createQuestionnaireStore(localStorage);
 const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
+const reminders = createReminderStore(localStorage);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -77,3 +81,9 @@ function render(): void {
 }
 
 startRouter(render);
+startReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
+  state: () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() }),
+  remaining: (now) => remainingToday(actionPlans.get(), now),
+  onChecked: reminders.markChecked,
+  onOpen: () => navigate('/home'),
+});
