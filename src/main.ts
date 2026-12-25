@@ -1,4 +1,5 @@
 import { createActionPlanStore } from './action-plan/store';
+import { remainingToday } from './action-plan/today';
 import { chrisAvailability, mentorSlotsOf } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
@@ -10,8 +11,11 @@ import { mountHome } from './pages/home';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
+import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
+import { startReminderBanner } from './reminder/banner';
+import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -19,6 +23,9 @@ const bookings = createBookingStore(localStorage);
 const questionnaires = createQuestionnaireStore(localStorage);
 const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
+const reminders = createReminderStore(localStorage);
+const reminderState = () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() });
+const remainingGoals = (now: Date) => remainingToday(actionPlans.get(), now);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -57,7 +64,19 @@ function render(): void {
     const plan = actionPlans.get();
     // 저장된 액션 플랜이 없으면 멘토 찾기로 보낸다. (US 2-2 plan.md 결정)
     if (!plan) return redirect('/mentors');
-    return mountHome(root, plan, { onToggleDone: actionPlans.toggleDone, onMoveToToday: actionPlans.moveToToday });
+    return mountHome(root, plan, {
+      now: () => new Date(),
+      onToggleDone: actionPlans.toggleDone,
+      onMoveToToday: actionPlans.moveToToday,
+    });
+  }
+  if (route.name === 'reminders') {
+    return mountReminders(root, {
+      state: reminderState,
+      now: () => new Date(),
+      remaining: remainingGoals,
+      onChange: (settings) => reminders.save(settings, new Date()),
+    });
   }
   if (route.name === 'sessionGoals') {
     const session = sessions.find((s) => s.id === route.sessionId);
@@ -73,3 +92,9 @@ function render(): void {
 }
 
 startRouter(render);
+startReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
+  state: reminderState,
+  remaining: remainingGoals,
+  onChecked: reminders.markChecked,
+  onOpen: () => navigate('/home'),
+});
