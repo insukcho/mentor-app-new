@@ -31,8 +31,8 @@
 | T1 | 인수 테스트 작성 (Red) · AC마다 test 하나 · `page.clock.install`로 시계를 두고 알림 시각까지 흐르게 한다 | `tests/e2e/US-2-3.spec.ts` | `npm run check:ac` 통과 · `npx playwright test tests/e2e/US-2-3.spec.ts` 실패 | 완료(5eb1b41) |
 | T2 | 세 함수 구현 · 서울 시간의 날짜, 요일, 시각으로 판단한다 | `src/reminder/schedule.ts` | `npm run test:unit` 통과 | 완료(31c995a) |
 | T3 | 알림 설정 저장소와 남은 목표 계산 · 설정(`mentoring.reminderSetting`)과 마지막으로 확인한 날짜(`mentoring.reminderCheckedOn`)를 localStorage에 저장한다 · 저장한 설정이 없으면 평일 08:30을 돌려준다 · `Goal`에 `from`과 `due`를 선택 필드로 더하고, 홈 화면의 "오늘의 목표"도 같은 기준으로 나눈다 | `src/reminder/store.ts` · `src/action-plan/today.ts` · `src/action-plan/store.ts` · `src/pages/home.ts` · `src/main.ts` · `tests/unit/reminder/store.test.ts` · `tests/unit/action-plan/today.test.ts` | `npm run test:unit` · `npm run typecheck` · `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-10"` 통과 | 완료(9cc9874) |
-| T4 | 알림 배너 · 앱을 열 때와 열려 있는 동안 주기적으로 확인한다 · 요일, 시각, 남은 목표가 모두 맞고 그날 확인한 적이 없으면 보여 준다 · 탭하면 배너를 닫고 `/home`으로 간다 | `src/reminder/banner.ts` · `src/reminder/schedule.ts` · `tests/unit/reminder/due.test.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-1 \|AC-4\|AC-7"` 통과(AC-5와 AC-6은 `/reminders`를 열므로 T5에서 확인한다) | 완료(T5 커밋에서 해시를 적는다) |
-| T5 | 알림 설정 화면 · `/reminders` 라우트 · 홈 화면의 [알림 설정] 링크 · 요일 버튼, 시간, 알림 미리보기 · 바꾸면 바로 저장한다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/reminders.ts` · `src/pages/home.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-2\|AC-3\|AC-5\|AC-6\|AC-8\|AC-9"` 통과 · `npm test` · `npm run typecheck` · `npm run check:ac` 통과 | 대기 |
+| T4 | 알림 배너 · 앱을 열 때와 열려 있는 동안 주기적으로 확인한다 · 요일, 시각, 남은 목표가 모두 맞고 그날 확인한 적이 없으면 보여 준다 · 탭하면 배너를 닫고 `/home`으로 간다 | `src/reminder/banner.ts` · `src/reminder/schedule.ts` · `tests/unit/reminder/due.test.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-1 \|AC-4\|AC-7"` 통과(AC-5와 AC-6은 `/reminders`를 열므로 T5에서 확인한다) | 완료(9a86535) |
+| T5 | 알림 설정 화면 · `/reminders` 라우트 · 홈 화면의 [알림 설정] 링크 · 요일 버튼, 시간, 알림 미리보기 · 바꾸면 바로 저장한다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/reminders.ts` · `src/pages/home.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-2\|AC-3\|AC-5\|AC-6\|AC-8\|AC-9"` 통과 · `npm test` · `npm run typecheck` · `npm run check:ac` 통과 | 완료(b5ac7ed) |
 
 ## 결정
 - 사용자 요청에 따라 단위 테스트를 인수 테스트보다 먼저 쓴다. 그래서 T0이 단위 테스트이고 T1이 인수 테스트다.
@@ -48,3 +48,4 @@
 - 2026-12-24에 사용자가 열린 질문 4개를 정했다. 결정은 intent.md "정한 것"에 적고 AC-8 ~ AC-10으로 더했다.
 - 2026-12-24에 사용자가 plan.md를 확인하고 태스크를 끝까지 진행하라고 했다. T1이 실패하는 것을 확인하면 잠시 멈춘다.
 - [NEEDS CLARIFICATION]으로 남은 것은 없다.
+- T4 커밋(9a86535)은 배너 영역의 `role="status"` 때문에 US-1-3/AC-3 인수 테스트가 실패한 채로 커밋되었고, b5ac7ed에서 `aria-live`로 고쳤다.
