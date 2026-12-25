@@ -92,3 +92,14 @@ test('AC-5 · 지난 시간 숨김: 지금이 화 20:00이면 화 19:00은 보�
   await expectTimes(page, ['수 20:00', '목 18:30']);
   await expect(page.getByText('화 19:00')).toHaveCount(0);
 });
+
+// AC: US-1-3/AC-6
+test('AC-6 · 가능한 시간이 없는 멘토: Alex는 가능한 시간 데이터가 없어 안내가 보이고 방식과 [예약 요청]을 누를 수 없다', async ({ page }) => {
+  await openBooking(page, 'Alex');
+
+  await expect(timeGroup(page)).toContainText('맞는 시간이 없습니다');
+  await expect(timeGroup(page).getByRole('radio')).toHaveCount(0);
+  await expect(modeGroup(page).getByRole('radio', { name: '온라인' })).toBeDisabled();
+  await expect(modeGroup(page).getByRole('radio', { name: '대면' })).toBeDisabled();
+  await expect(requestButton(page)).toBeDisabled();
+});
