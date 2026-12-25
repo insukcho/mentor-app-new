@@ -73,6 +73,7 @@ export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActi
   root.replaceChildren(
     el('h1', {}, '홈'),
     planSummary(plan),
+    el('a', { href: '/reminders', className: 'reminder-link' }, '알림 설정'),
     goalSection('today', '오늘의 목표', plan.goals.filter(isToday).map(row)),
     goalSection('other', '다른 목표', plan.goals.filter((goal) => !isToday(goal)).map(row)),
   );

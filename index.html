@@ -117,11 +117,20 @@
       #reminder { position: sticky; top: 0; z-index: 1; max-width: 768px; margin: 0 auto; }
       .reminder-card { box-sizing: border-box; display: grid; gap: 4px; width: 100%; padding: 12px 16px; border: 0; background: #1e293b; color: #fff; font: inherit; text-align: left; }
       button.reminder-card { cursor: pointer; }
+      .reminder-link { display: inline-block; margin-top: 12px; padding: 8px 0; color: #2563eb; font-weight: 700; }
+      .reminder-settings h2 { margin: 16px 0 8px; font-size: 1rem; }
+      .reminder-settings .reminder-preview { color: #64748b; }
+      .days { display: flex; flex-wrap: wrap; gap: 8px; }
+      .day { width: 40px; height: 40px; padding: 0; border: 2px solid #cbd5e1; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+      .day[aria-pressed='true'] { border-color: #2563eb; background: #2563eb; color: #fff; }
+      .reminder-time { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid #cbd5e1; color: #64748b; }
+      .reminder-time input { border: 0; background: transparent; color: #111827; font: inherit; }
+      .reminder-note { margin: 12px 0 0; padding: 16px 12px; border: 2px dashed #cbd5e1; color: #64748b; }
       .reminder-card__when, .reminder-card__hint { color: #cbd5e1; font-size: 0.9rem; }
     </style>
   </head>
   <body>
-    <div id="reminder" role="status"></div>
+    <div id="reminder" aria-live="polite"></div>
     <main id="app"></main>
     <script type="module" src="/src/main.ts"></script>
   </body>

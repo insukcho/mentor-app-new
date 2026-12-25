@@ -11,6 +11,7 @@ import { mountHome } from './pages/home';
 import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
+import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
 import { startReminderBanner } from './reminder/banner';
@@ -23,6 +24,8 @@ const questionnaires = createQuestionnaireStore(localStorage);
 const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
 const reminders = createReminderStore(localStorage);
+const reminderState = () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() });
+const remainingGoals = (now: Date) => remainingToday(actionPlans.get(), now);
 
 function render(): void {
   const route = matchRoute(location.pathname);
@@ -67,6 +70,14 @@ function render(): void {
       onMoveToToday: actionPlans.moveToToday,
     });
   }
+  if (route.name === 'reminders') {
+    return mountReminders(root, {
+      state: reminderState,
+      now: () => new Date(),
+      remaining: remainingGoals,
+      onChange: (settings) => reminders.save(settings, new Date()),
+    });
+  }
   if (route.name === 'sessionGoals') {
     const session = sessions.find((s) => s.id === route.sessionId);
     // 없는 세션이면 멘토 찾기로 보낸다. (US 2-1 plan.md 결정)
@@ -82,8 +93,8 @@ function render(): void {
 
 startRouter(render);
 startReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
-  state: () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() }),
-  remaining: (now) => remainingToday(actionPlans.get(), now),
+  state: reminderState,
+  remaining: remainingGoals,
   onChecked: reminders.markChecked,
   onOpen: () => navigate('/home'),
 });
