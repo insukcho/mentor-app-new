@@ -29,7 +29,7 @@
 | T2 | 예약 요청 저장 · localStorage에 `{ id, mentor, at, mode, status: 'PENDING' }`을 저장하고 id로 읽는다 · 저장소를 주입받아 단위 테스트한다 | `src/booking/store.ts` · `tests/unit/booking/store.test.ts` | `npm run test:unit` 통과 | 완료 |
 | T3 | 멘토 선택 화면 · `/mentors/<이름>/booking` · 프로필의 [상담 예약하기]를 링크로 바꾼다 · 시간과 방식은 라디오 버튼이다 · 둘 다 골라야 [예약 요청]이 켜진다 · 맞는 시간이 없으면 안내와 함께 모두 끈다 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/booking.ts` · `src/pages/mentor-profile.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-1\|AC-2\|AC-4\|AC-5"` 통과 · US 1-2 인수 테스트 통과 | 완료 |
 | T4 | 예약 요청 완료 화면 · [예약 요청]을 누르면 저장하고 `/bookings/<id>`로 간다 · 승인 대기 안내, 멘토 카드, 시간 · 진행 방식 · 상태, 누를 수 없는 [내 예약 보기] | `src/pages/booking.ts` · `src/pages/booking-complete.ts` · `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `index.html`(스타일) | `npx playwright test tests/e2e/US-1-3.spec.ts -g "AC-3"` 통과 · `npm test` 전체 통과 | 완료 |
-| T5 | 멘토의 가능한 시간 조회를 함수로 옮긴다 · AC-6 인수 테스트를 추가한다(이미 있는 동작이라 처음부터 통과한다) · `main.ts`의 `?? []`를 `mentorSlotsOf(name)`으로 바꾼다 · 단위 테스트도 `mentorSlotsOf`를 써서 타입 에러 4건을 없앤다 · Hana의 가능한 시간이 비어 있지 않은지도 확인한다 · 타입 검사에 `tests`를 넣는다 | `src/data/availability.ts` · `src/main.ts` · `tests/unit/booking/slots.test.ts` · `tests/e2e/US-1-3.spec.ts` · `tsconfig.json` | `npm run check:ac` 통과 · `npm run typecheck` 통과 · `npm test` 전체 통과 | 진행 중 |
+| T5 | 멘토의 가능한 시간 조회를 함수로 옮긴다 · AC-6 인수 테스트를 추가한다(이미 있는 동작이라 처음부터 통과한다) · `main.ts`의 `?? []`를 `mentorSlotsOf(name)`으로 바꾼다 · 단위 테스트도 `mentorSlotsOf`를 써서 타입 에러 4건을 없앤다 · Hana의 가능한 시간이 비어 있지 않은지도 확인한다 · 타입 검사에 `tests`를 넣는다 | `src/data/availability.ts` · `src/main.ts` · `tests/unit/booking/slots.test.ts` · `tests/e2e/US-1-3.spec.ts` · `tsconfig.json` | `npm run check:ac` 통과 · `npm run typecheck` 통과 · `npm test` 전체 통과 | 완료 (테스트 `4ae085d`) |
 
 ## 결정
 - 스택은 ADR 0001대로 바꾸지 않는다. 서버가 없으므로 예약 요청은 localStorage에 저장한다. (intent.md "정한 것")
@@ -48,4 +48,4 @@
 - 2026-12-14에 사용자가 spec.md와 이 계획을 승인했다.
 - T0~T4를 모두 마쳤다. US 1-3의 AC 5개가 모두 인수 테스트를 통과하고, US 1-1 · US 1-2의 AC 10개도 계속 통과한다.
 - AC-6은 이미 있는 화면 동작을 spec.md에 적은 것이다. T5는 화면 동작을 바꾸지 않는다.
-- 2026-12-24에 사용자가 AC-6과 T5를 승인했다.
+- 2026-12-24에 사용자가 AC-6과 T5를 승인했다. T5를 마쳤고, 단위 테스트 113개와 인수 테스트 32개가 모두 통과한다.
