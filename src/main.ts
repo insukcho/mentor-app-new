@@ -15,6 +15,7 @@ import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
 import { mountReminderBanner } from './reminder/banner';
+import { notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
 import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
@@ -77,6 +78,8 @@ function render(): void {
       now: () => new Date(),
       remaining: remainingGoals,
       onChange: (settings) => reminders.save(settings, new Date()),
+      permission: notificationPermission,
+      onEnableNotification: requestNotificationPermission,
     });
   }
   if (route.name === 'sessionGoals') {
