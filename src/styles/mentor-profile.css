@@ -1,0 +1,11 @@
+.back { color: #64748b; font-weight: 700; text-decoration: none; }
+.back + h1 { margin-top: 8px; }
+.profile-section { margin-top: 16px; padding: 16px; border: 2px solid #e2e8f0; }
+.profile-section h2 { margin: 0 0 8px; font-size: 1rem; }
+.profile-section p, .career-list { margin: 4px 0; color: #475569; }
+.career-list { padding: 0; list-style: none; }
+.career-list li::before { content: '· '; }
+.profile-section--empty { border-style: dashed; border-color: #cbd5e1; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tags li { padding: 8px 12px; background: #f1f5f9; border: 1px solid #cbd5e1; }
+.booking { display: block; box-sizing: border-box; width: 100%; margin-top: 16px; padding: 14px; background: #1e293b; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }

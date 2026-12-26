@@ -1,0 +1,12 @@
+.questionnaire-summary { margin: 0 0 16px; font-weight: 700; }
+.questionnaire-form .field { display: block; margin-bottom: 12px; }
+.questionnaire-form .field span { display: block; margin-bottom: 4px; color: #64748b; }
+.questionnaire-form input[type='text'], .questionnaire-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0; font: inherit; }
+.questionnaire-form .questions { margin: 0 0 12px; padding: 12px; border: 2px solid #e2e8f0; }
+.questionnaire-form .questions legend { padding: 0 6px; }
+.lock-notice { margin: 0 0 16px; padding: 12px 16px; background: #fefce8; border: 2px solid #facc15; color: #9a3412; }
+.autosave { margin: 8px 0 0; color: #64748b; font-size: 0.9rem; }
+.shared { margin: 8px 0 0; color: #15803d; font-weight: 700; }
+.shared[hidden], .autosave[hidden] { display: none; }
+.questionnaire-form .request { width: 100%; margin-top: 8px; padding: 14px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; }
+.questionnaire-form .request:disabled { opacity: 0.5; cursor: not-allowed; }
