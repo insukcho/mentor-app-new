@@ -14,7 +14,8 @@ import { mountQuestionnaire } from './pages/questionnaire';
 import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
-import { startReminderBanner } from './reminder/banner';
+import { mountReminderBanner } from './reminder/banner';
+import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
@@ -92,9 +93,11 @@ function render(): void {
 }
 
 startRouter(render);
-startReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
-  state: reminderState,
+
+const reminderScheduler = createReminderScheduler({ state: reminderState, onChecked: reminders.markChecked });
+mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
+  subscribe: reminderScheduler.subscribe,
   remaining: remainingGoals,
-  onChecked: reminders.markChecked,
   onOpen: () => navigate('/home'),
 });
+reminderScheduler.start();
