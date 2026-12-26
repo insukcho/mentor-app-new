@@ -193,3 +193,84 @@ test('AC-10 · 기간 안의 목표를 홈에서 보기: 오늘이 기간 안인
     await expect(page.getByRole('region', { name: '다른 목표' }).getByRole('checkbox', { name: title })).toBeVisible();
   }
 });
+
+
+// 인수 조건에는 없지만 리팩터링 전후로 같아야 하는 배너의 지금 동작을 고정한다.
+test.describe('알림 배너의 지금 동작', () => {
+  const goal = (page: Page, name: string) => page.getByRole('checkbox', { name });
+  const everyDay = ['월', '화', '수', '목', '금', '토', '일'];
+
+  test('배너가 보이는 동안 목표를 완료하면 개수를 맞추고, 모두 완료하면 닫고 그날은 다시 띄우지 않는다', async ({ page }) => {
+    await open(page, { now: '2026-12-16T21:30', path: '/home', plan: periodPlan, setting: settings });
+    await expect(banner(page)).toContainText('3개 남아 있어요!');
+
+    await goal(page, 'DDIA 3장').click();
+    await page.clock.runFor('00:02');
+    await expect(banner(page)).toContainText('멘토링 · 수 21:30');
+    await expect(banner(page)).toContainText('2개 남아 있어요!');
+
+    await goal(page, 'README 정리').click();
+    await goal(page, '리뷰 질문').click();
+    await page.clock.runFor('00:02');
+    await expect(banner(page)).toHaveCount(0);
+
+    await goal(page, '리뷰 질문').click();
+    await page.clock.runFor('01:00');
+    await expect(banner(page)).toHaveCount(0);
+  });
+
+  test('알림 시각에 남은 목표가 없었으면 그 뒤에 목표가 생겨도 그날은 띄우지 않는다', async ({ page }) => {
+    await open(page, { now: '2026-12-07T08:30', path: '/home', plan: donePlan, setting: reminderSetting });
+    await goal(page, REVIEW).click();
+    await expect(goal(page, REVIEW)).not.toBeChecked();
+
+    await page.clock.runFor('01:00');
+    await expect(banner(page)).toHaveCount(0);
+  });
+
+  test('서울 날짜가 바뀌면 남은 목표가 있어도 배너를 닫는다', async ({ page }) => {
+    await open(page, { now: '2026-12-07T23:58', path: '/home', plan: actionPlan, setting: reminderSetting });
+    await page.clock.runFor('01:00');
+    await expect(banner(page)).toContainText('멘토링 · 월 08:30');
+
+    await page.clock.runFor('01:05');
+    await expect(banner(page)).toHaveCount(0);
+  });
+
+  test('날이 바뀌는 순간이 다음 알림 시각이면 그날의 배너로 바꾼다', async ({ page }) => {
+    const setting = { days: everyDay, time: '00:00' };
+    await open(page, { now: '2026-12-07T23:59', path: '/home', plan: actionPlan, setting });
+    await expect(banner(page)).toContainText('멘토링 · 월 00:00');
+
+    await page.clock.runFor('01:05');
+    await expect(banner(page)).toContainText('멘토링 · 화 00:00');
+  });
+
+  test('배너를 탭하면 그날은 다시 띄우지 않고, 앱을 계속 열어 두면 다음 알림 날에 띄운다', async ({ page }) => {
+    await open(page, { now: '2026-12-07T08:30', path: '/mentors', plan: actionPlan, setting: reminderSetting });
+    await banner(page).click();
+    await page.clock.runFor('01:00');
+    await expect(banner(page)).toHaveCount(0);
+
+    await page.clock.fastForward('48:00:00');
+    await expect(banner(page)).toContainText('멘토링 · 수 08:30');
+  });
+
+  test('배너가 보이는 동안 알림 시간을 바꿔도 배너의 시각은 그대로고 그날은 다시 띄우지 않는다', async ({ page }) => {
+    await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+    await expect(banner(page)).toContainText('멘토링 · 월 08:30');
+
+    await time(page).fill('08:32');
+    await page.clock.runFor('03:00');
+    await expect(banner(page)).toHaveCount(1);
+    await expect(banner(page)).toContainText('멘토링 · 월 08:30');
+  });
+
+  test('바뀐 것이 없으면 배너를 다시 그리지 않아 포커스가 남는다', async ({ page }) => {
+    await open(page, { now: '2026-12-07T08:30', path: '/home', plan: actionPlan, setting: reminderSetting });
+    await banner(page).focus();
+
+    await page.clock.runFor('00:05');
+    await expect(banner(page)).toBeFocused();
+  });
+});
