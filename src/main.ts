@@ -98,14 +98,21 @@ function render(): void {
 startRouter(render);
 
 const reminderScheduler = createReminderScheduler({ state: reminderState, onChecked: reminders.markChecked });
-mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
+/** 알림 배너와 브라우저 알림 중 어느 쪽을 탭해도 둘 다 닫고 홈을 연다. (US-2-3/AC-14) */
+const openFromReminder = () => {
+  reminderBanner.close();
+  browserNotification.close();
+  navigate('/home');
+};
+const reminderBanner = mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
   subscribe: reminderScheduler.subscribe,
   remaining: remainingGoals,
-  onOpen: () => navigate('/home'),
+  onOpen: openFromReminder,
 });
-mountBrowserNotification({
+const browserNotification = mountBrowserNotification({
   subscribe: reminderScheduler.subscribe,
   remaining: remainingGoals,
   text: reminderText,
+  onOpen: openFromReminder,
 });
 reminderScheduler.start();

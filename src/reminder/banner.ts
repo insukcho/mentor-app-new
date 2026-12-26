@@ -25,8 +25,8 @@ export type ReminderBannerInput = {
   onOpen: () => void;
 };
 
-/** 알림 시각을 구독해 화면 위에 배너를 보인다. (US-2-3/AC-1 · AC-4 · AC-5) */
-export function mountReminderBanner(area: HTMLElement, input: ReminderBannerInput): void {
+/** 알림 시각을 구독해 화면 위에 배너를 보인다. 배너를 닫는 함수를 돌려준다. (US-2-3/AC-1 · AC-4 · AC-5) */
+export function mountReminderBanner(area: HTMLElement, input: ReminderBannerInput): { close: () => void } {
   let shown: { date: string; weekday: string; time: string; remaining: number } | undefined;
 
   const close = () => {
@@ -55,4 +55,6 @@ export function mountReminderBanner(area: HTMLElement, input: ReminderBannerInpu
       else if (shown.remaining !== remaining) show({ ...shown, remaining });
     }
   });
+
+  return { close };
 }
