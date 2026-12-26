@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { KeyValueStorage } from '../../../src/booking/store';
+import type { KeyValueStorage } from '../../../src/storage';
 import { createGoalStore } from '../../../src/goals/store';
 
 function memoryStorage(): KeyValueStorage {

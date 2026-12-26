@@ -1,5 +1,5 @@
 // 액션 플랜 저장. 서버가 없으므로 브라우저 localStorage에 둔다. (US 2-2 intent.md "정한 것" · ADR 0001)
-import type { KeyValueStorage } from '../booking/store';
+import { readJson, type KeyValueStorage } from '../storage';
 
 export type Goal = {
   id: string;
@@ -23,12 +23,8 @@ const KEY = 'mentoring.actionPlan';
 
 export function createActionPlanStore(storage: KeyValueStorage) {
   const read = (): ActionPlan | undefined => {
-    try {
-      const value = JSON.parse(storage.getItem(KEY) ?? 'null');
-      return value && typeof value.mentor === 'string' && Array.isArray(value.goals) ? value : undefined;
-    } catch {
-      return undefined;
-    }
+    const value = readJson(storage, KEY);
+    return value && typeof value.mentor === 'string' && Array.isArray(value.goals) ? value : undefined;
   };
 
   /** id가 같은 목표만 바꿔 저장하고, 저장한 액션 플랜을 돌려준다. */

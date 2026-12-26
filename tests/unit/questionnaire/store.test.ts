@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { KeyValueStorage } from '../../../src/booking/store';
+import type { KeyValueStorage } from '../../../src/storage';
 import { canShare, createQuestionnaireStore, emptyDraft } from '../../../src/questionnaire/store';
 
 function memoryStorage(): KeyValueStorage {
@@ -77,6 +77,11 @@ describe('createQuestionnaireStore · 질문지 저장', () => {
 
   it('저장된 값이 깨져 있어도 없는 것으로 본다', () => {
     storage.setItem('mentoring.questionnaires', '{');
+    expect(createQuestionnaireStore(storage).get('b-201')).toBeUndefined();
+  });
+
+  it.each(['[]', 'null'])('저장된 값의 형태가 다르면(%s) 없는 것으로 본다', (value) => {
+    storage.setItem('mentoring.questionnaires', value);
     expect(createQuestionnaireStore(storage).get('b-201')).toBeUndefined();
   });
 });

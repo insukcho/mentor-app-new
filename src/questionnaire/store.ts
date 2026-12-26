@@ -1,5 +1,5 @@
 // 사전 질문지 저장. 서버가 없으므로 브라우저 localStorage에 예약 id별로 둔다. (US 1-4 intent.md "정한 것" · ADR 0001)
-import type { KeyValueStorage } from '../booking/store';
+import { readJson, type KeyValueStorage } from '../storage';
 
 /** 핵심 질문 입력칸 수 */
 export const QUESTION_COUNT = 3;
@@ -31,12 +31,8 @@ export function canShare(draft: QuestionnaireDraft): boolean {
 
 export function createQuestionnaireStore(storage: KeyValueStorage) {
   const readAll = (): Record<string, Questionnaire> => {
-    try {
-      const value = JSON.parse(storage.getItem(KEY) ?? '{}');
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch {
-      return {};
-    }
+    const value = readJson(storage, KEY);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   };
 
   const normalize = (draft: QuestionnaireDraft): QuestionnaireDraft => ({

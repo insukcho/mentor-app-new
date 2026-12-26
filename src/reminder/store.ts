@@ -1,5 +1,5 @@
 // 알림 설정 저장. 서버가 없으므로 브라우저 localStorage에 둔다. (US 2-3 intent.md 제약 · ADR 0001)
-import type { KeyValueStorage } from '../booking/store';
+import { readJson, type KeyValueStorage } from '../storage';
 import { WEEKDAYS, type ReminderSettings } from './schedule';
 
 export type SavedReminderSettings = ReminderSettings & {
@@ -22,12 +22,8 @@ const isSettings = (value: any): value is SavedReminderSettings =>
 export function createReminderStore(storage: KeyValueStorage) {
   return {
     get(): SavedReminderSettings {
-      try {
-        const value = JSON.parse(storage.getItem(SETTING_KEY) ?? 'null');
-        return isSettings(value) ? value : defaultSettings();
-      } catch {
-        return defaultSettings();
-      }
+      const value = readJson(storage, SETTING_KEY);
+      return isSettings(value) ? value : defaultSettings();
     },
     save(settings: ReminderSettings, now: Date): SavedReminderSettings {
       const saved = { days: settings.days, time: settings.time, savedAt: now.toISOString() };
