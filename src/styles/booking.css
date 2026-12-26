@@ -1,0 +1,20 @@
+.choices { margin: 16px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.choices legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.choices--times .choice { flex: 1; }
+.choices--times .empty-note { flex: 1; margin: 0; padding: 20px; border: 2px dashed #cbd5e1; text-align: center; font-weight: 700; color: #475569; }
+.choice { position: relative; padding: 12px 20px; border: 2px solid #e2e8f0; text-align: center; font-weight: 700; cursor: pointer; }
+.choice input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.choice:has(input:checked) { border-color: #2563eb; background: #eff6ff; color: #2563eb; }
+.choice:has(input:focus-visible) { outline: 2px solid #2563eb; outline-offset: 2px; }
+.choice:has(input:disabled) { color: #94a3b8; cursor: not-allowed; }
+.pending { padding: 16px 20px; margin-bottom: 16px; background: #fefce8; border: 2px solid #facc15; color: #9a3412; }
+.pending p { margin: 4px 0; }
+.pending__title { font-size: 1.4rem; font-weight: 700; }
+.booking-details { margin: 16px 0 0; border: 2px solid #e2e8f0; }
+.booking-details div { display: flex; justify-content: space-between; padding: 12px 16px; }
+.booking-details div + div { border-top: 1px solid #e2e8f0; }
+.booking-details dt { color: #64748b; }
+.booking-details dd { margin: 0; font-weight: 700; }
+.booking-details__status dd { color: #c2410c; }
+.my-bookings { width: 100%; margin-top: 16px; padding: 14px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; }
+.my-bookings:disabled { opacity: 0.5; cursor: not-allowed; }

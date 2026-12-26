@@ -4,130 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>멘토 찾기</title>
-    <style>
-      body { margin: 0; font-family: system-ui, sans-serif; color: #111827; }
-      main { max-width: 720px; margin: 32px auto; padding: 24px; border: 2px solid #94a3b8; }
-      h1 { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; }
-      .filters { padding: 16px; background: #f8fafc; border: 2px solid #e2e8f0; }
-      .filters__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-      .filter { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border: 1px solid #cbd5e1; }
-      .filter label { color: #64748b; }
-      .filter select { flex: 1; border: 0; font: inherit; font-weight: 700; background: transparent; }
-      .filters button { width: 100%; padding: 12px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-      .results h2 { font-size: 1.1rem; }
-      .count { color: #2563eb; }
-      .mentor-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-      .mentor-card { display: block; padding: 12px 16px; border: 2px solid #3b82f6; color: inherit; text-decoration: none; }
-      .mentor-card:hover { background: #eff6ff; }
-      .mentor-card p { margin: 4px 0; color: #475569; }
-      .mentor-card strong { color: #111827; }
-      .filter-summary { margin: 0; padding: 16px; background: #f8fafc; border: 2px solid #e2e8f0; color: #64748b; }
-      .empty { margin-top: 16px; padding: 32px; border: 2px dashed #cbd5e1; text-align: center; }
-      .empty__icon { margin: 0; font-size: 2.5rem; filter: grayscale(1); }
-      .empty__text { font-size: 1.2rem; font-weight: 700; color: #334155; }
-      .reset { padding: 12px 24px; border: 0; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-      .back { color: #64748b; font-weight: 700; text-decoration: none; }
-      .back + h1 { margin-top: 8px; }
-      .profile-header { display: flex; gap: 24px; align-items: center; padding: 16px; background: #eff6ff; border: 2px solid #dbeafe; }
-      .photo { display: grid; place-items: center; width: 72px; height: 72px; background: #fff; border: 2px solid #bfdbfe; color: #2563eb; font-weight: 700; }
-      .profile-header p { margin: 4px 0; }
-      .profile-header__name { color: #475569; font-size: 1.1rem; }
-      .profile-header__name strong { color: #111827; font-size: 1.3rem; }
-      .profile-header__meta { color: #64748b; }
-      .profile-section { margin-top: 16px; padding: 16px; border: 2px solid #e2e8f0; }
-      .profile-section h2 { margin: 0 0 8px; font-size: 1rem; }
-      .profile-section p, .career-list { margin: 4px 0; color: #475569; }
-      .career-list { padding: 0; list-style: none; }
-      .career-list li::before { content: '· '; }
-      .profile-section--empty { border-style: dashed; border-color: #cbd5e1; }
-      .empty-note { color: #64748b; }
-      .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-      .tags li { padding: 8px 12px; background: #f1f5f9; border: 1px solid #cbd5e1; }
-      .booking { display: block; box-sizing: border-box; width: 100%; margin-top: 16px; padding: 14px; background: #1e293b; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
-      .choices { margin: 16px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 12px; }
-      .choices legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
-      .choices--times .choice { flex: 1; }
-      .choices--times .empty-note { flex: 1; margin: 0; padding: 20px; border: 2px dashed #cbd5e1; text-align: center; font-weight: 700; color: #475569; }
-      .choice { position: relative; padding: 12px 20px; border: 2px solid #e2e8f0; text-align: center; font-weight: 700; cursor: pointer; }
-      .choice input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; }
-      .choice:has(input:checked) { border-color: #2563eb; background: #eff6ff; color: #2563eb; }
-      .choice:has(input:focus-visible) { outline: 2px solid #2563eb; outline-offset: 2px; }
-      .choice:has(input:disabled) { color: #94a3b8; cursor: not-allowed; }
-      .request { width: 100%; margin-top: 16px; padding: 14px; border: 0; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-      .request:disabled { background: #cbd5e1; cursor: not-allowed; }
-      .pending { padding: 16px 20px; margin-bottom: 16px; background: #fefce8; border: 2px solid #facc15; color: #9a3412; }
-      .pending p { margin: 4px 0; }
-      .pending__title { font-size: 1.4rem; font-weight: 700; }
-      .booking-details { margin: 16px 0 0; border: 2px solid #e2e8f0; }
-      .booking-details div { display: flex; justify-content: space-between; padding: 12px 16px; }
-      .booking-details div + div { border-top: 1px solid #e2e8f0; }
-      .booking-details dt { color: #64748b; }
-      .booking-details dd { margin: 0; font-weight: 700; }
-      .booking-details__status dd { color: #c2410c; }
-      .my-bookings { width: 100%; margin-top: 16px; padding: 14px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; }
-      .questionnaire-summary { margin: 0 0 16px; font-weight: 700; }
-      .questionnaire-form .field { display: block; margin-bottom: 12px; }
-      .questionnaire-form .field span { display: block; margin-bottom: 4px; color: #64748b; }
-      .questionnaire-form input[type='text'], .questionnaire-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0; font: inherit; }
-      .questionnaire-form .questions { margin: 0 0 12px; padding: 12px; border: 2px solid #e2e8f0; }
-      .questionnaire-form .questions legend { padding: 0 6px; }
-      .lock-notice { margin: 0 0 16px; padding: 12px 16px; background: #fefce8; border: 2px solid #facc15; color: #9a3412; }
-      .autosave { margin: 8px 0 0; color: #64748b; font-size: 0.9rem; }
-      .shared { margin: 8px 0 0; color: #15803d; font-weight: 700; }
-      .shared[hidden], .autosave[hidden] { display: none; }
-      .questionnaire-form .request { width: 100%; margin-top: 8px; padding: 14px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; }
-      .questionnaire-form .request:disabled { opacity: 0.5; cursor: not-allowed; }
-      .my-bookings:disabled { opacity: 0.5; cursor: not-allowed; }
-      .plan-summary { padding: 16px; background: #eff6ff; border: 2px solid #dbeafe; }
-      .plan-summary p { margin: 0; }
-      .plan-summary__title { font-weight: 700; }
-      .plan-summary__progress { display: flex; align-items: center; gap: 12px; margin: 12px 0 8px; color: #1d4ed8; }
-      .plan-summary progress { flex: 1; min-width: 0; height: 16px; appearance: none; border: 1px solid #bfdbfe; background: #fff; }
-      .plan-summary progress::-webkit-progress-bar { background: #fff; }
-      .plan-summary progress::-webkit-progress-value { background: #2563eb; }
-      .plan-summary progress::-moz-progress-bar { background: #2563eb; }
-      .plan-summary__count { color: #64748b; font-size: 0.9rem; }
-      .goals h2 { margin: 16px 0 8px; font-size: 1rem; }
-      .goals--other h2 { color: #64748b; }
-      .goals ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-      .plan-goal { display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 2px solid #e2e8f0; }
-      .goals--today .plan-goal { border-color: #3b82f6; }
-      .plan-goal label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
-      .plan-goal input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2563eb; }
-      .plan-goal__text { min-width: 0; overflow-wrap: anywhere; }
-      .plan-goal input:checked + .plan-goal__text { color: #94a3b8; text-decoration: line-through; }
-      .plan-goal__today { flex: none; color: #2563eb; font-weight: 700; }
-      .plan-goal__move { flex: none; min-height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font: inherit; font-weight: 700; cursor: pointer; }
-      @media (max-width: 480px) { main { margin: 0; padding: 16px; border: 0; } }
-      .session-summary { margin: 0 0 16px; padding: 12px 16px; background: #f8fafc; border: 2px solid #e2e8f0; color: #475569; }
-      .session-summary strong { color: #111827; }
-      .goals-heading { margin: 0 0 8px; font-size: 1rem; }
-      .goal-list { margin: 0; padding: 0; list-style: none; }
-      .goal { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; padding: 4px 4px 4px 12px; border: 2px solid #3b82f6; }
-      .goal span { min-width: 0; overflow-wrap: anywhere; }
-      .goal__edit { flex: none; padding: 10px; border: 0; background: none; color: #64748b; font: inherit; cursor: pointer; }
-      .goal-editing { margin-bottom: 12px; }
-      .goal-form__row { display: flex; gap: 8px; }
-      .goal-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid #cbd5e1; font: inherit; }
-      .goal-form input[aria-invalid='true'] { border-color: #ef4444; }
-      .goal-form button { flex: none; padding: 10px 16px; border: 0; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-      .goal-error:empty { display: none; }
-      .goal-full { margin: 0; padding: 12px 16px; background: #f8fafc; border: 2px solid #e2e8f0; color: #64748b; }
-      .goal-error { margin: 8px 0 0; color: #dc2626; font-weight: 700; }
-      #reminder { position: sticky; top: 0; z-index: 1; max-width: 768px; margin: 0 auto; }
-      .reminder-card { box-sizing: border-box; display: grid; gap: 4px; width: 100%; padding: 12px 16px; border: 0; background: #1e293b; color: #fff; font: inherit; text-align: left; }
-      button.reminder-card { cursor: pointer; }
-      .reminder-link { display: inline-block; margin-top: 12px; padding: 8px 0; color: #2563eb; font-weight: 700; }
-      .reminder-settings h2 { margin: 16px 0 8px; font-size: 1rem; }
-      .reminder-settings .reminder-preview { color: #64748b; }
-      .days { display: flex; flex-wrap: wrap; gap: 8px; }
-      .day { width: 40px; height: 40px; padding: 0; border: 2px solid #cbd5e1; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
-      .day[aria-pressed='true'] { border-color: #2563eb; background: #2563eb; color: #fff; }
-      .reminder-time { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid #cbd5e1; color: #64748b; }
-      .reminder-time input { border: 0; background: transparent; color: #111827; font: inherit; }
-      .reminder-note { margin: 12px 0 0; padding: 16px 12px; border: 2px dashed #cbd5e1; color: #64748b; }
-      .reminder-card__when, .reminder-card__hint { color: #cbd5e1; font-size: 0.9rem; }
-    </style>
+    <link rel="stylesheet" href="/src/styles/common.css" />
+    <link rel="stylesheet" href="/src/styles/mentor-search.css" />
+    <link rel="stylesheet" href="/src/styles/mentor-profile.css" />
+    <link rel="stylesheet" href="/src/styles/booking.css" />
+    <link rel="stylesheet" href="/src/styles/questionnaire.css" />
+    <link rel="stylesheet" href="/src/styles/session-goals.css" />
+    <link rel="stylesheet" href="/src/styles/home.css" />
+    <link rel="stylesheet" href="/src/styles/reminder.css" />
   </head>
   <body>
     <div id="reminder" aria-live="polite"></div>

@@ -1,0 +1,20 @@
+.plan-summary { padding: 16px; background: #eff6ff; border: 2px solid #dbeafe; }
+.plan-summary p { margin: 0; }
+.plan-summary__title { font-weight: 700; }
+.plan-summary__progress { display: flex; align-items: center; gap: 12px; margin: 12px 0 8px; color: #1d4ed8; }
+.plan-summary progress { flex: 1; min-width: 0; height: 16px; appearance: none; border: 1px solid #bfdbfe; background: #fff; }
+.plan-summary progress::-webkit-progress-bar { background: #fff; }
+.plan-summary progress::-webkit-progress-value { background: #2563eb; }
+.plan-summary progress::-moz-progress-bar { background: #2563eb; }
+.plan-summary__count { color: #64748b; font-size: 0.9rem; }
+.goals h2 { margin: 16px 0 8px; font-size: 1rem; }
+.goals--other h2 { color: #64748b; }
+.goals ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plan-goal { display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 2px solid #e2e8f0; }
+.goals--today .plan-goal { border-color: #3b82f6; }
+.plan-goal label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.plan-goal input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2563eb; }
+.plan-goal__text { min-width: 0; overflow-wrap: anywhere; }
+.plan-goal input:checked + .plan-goal__text { color: #94a3b8; text-decoration: line-through; }
+.plan-goal__today { flex: none; color: #2563eb; font-weight: 700; }
+.plan-goal__move { flex: none; min-height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font: inherit; font-weight: 700; cursor: pointer; }
