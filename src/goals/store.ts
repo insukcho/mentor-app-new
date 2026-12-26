@@ -1,5 +1,5 @@
 // 실행 목표 저장. 서버가 없으므로 브라우저 localStorage에 세션 id별로 둔다. (US 2-1 intent.md 제약 · ADR 0001)
-import type { KeyValueStorage } from '../booking/store';
+import { readJson, type KeyValueStorage } from '../storage';
 
 /** 세션 하나에 저장하는 목표 수 (US-2-1/AC-6) */
 export const MAX_GOALS = 3;
@@ -10,12 +10,8 @@ const KEY = 'mentoring.sessionGoals';
 
 export function createGoalStore(storage: KeyValueStorage) {
   const readAll = (): Record<string, unknown> => {
-    try {
-      const value = JSON.parse(storage.getItem(KEY) ?? '{}');
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch {
-      return {};
-    }
+    const value = readJson(storage, KEY);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   };
 
   const get = (sessionId: string): string[] => {

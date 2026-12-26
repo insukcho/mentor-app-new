@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createActionPlanStore } from '../../../src/action-plan/store';
-import type { KeyValueStorage } from '../../../src/booking/store';
+import type { KeyValueStorage } from '../../../src/storage';
 
 const KEY = 'mentoring.actionPlan';
 

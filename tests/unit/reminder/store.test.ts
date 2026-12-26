@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { KeyValueStorage } from '../../../src/booking/store';
+import type { KeyValueStorage } from '../../../src/storage';
 import { createReminderStore } from '../../../src/reminder/store';
 
 const KEY = 'mentoring.reminderSetting';

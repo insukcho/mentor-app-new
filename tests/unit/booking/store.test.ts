@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createBookingStore, type KeyValueStorage } from '../../../src/booking/store';
+import { createBookingStore } from '../../../src/booking/store';
+import type { KeyValueStorage } from '../../../src/storage';
 
 /** localStorage 대신 쓰는 메모리 저장소 */
 function memoryStorage(): KeyValueStorage {
@@ -39,6 +40,13 @@ describe('createBookingStore · 예약 요청 저장', () => {
 
   it('저장된 값을 읽을 수 없으면 빈 목록으로 본다', () => {
     storage.setItem('mentoring.bookings', '{broken');
+    const store = createBookingStore(storage);
+    expect(store.get('b-201')).toBeUndefined();
+    expect(store.request({ mentor: 'Mina', at: '2026-12-08T19:00+09:00', mode: 'online' }).id).toBe('b-201');
+  });
+
+  it.each(['{}', 'null'])('저장된 값의 형태가 다르면(%s) 빈 목록으로 본다', (value) => {
+    storage.setItem('mentoring.bookings', value);
     const store = createBookingStore(storage);
     expect(store.get('b-201')).toBeUndefined();
     expect(store.request({ mentor: 'Mina', at: '2026-12-08T19:00+09:00', mode: 'online' }).id).toBe('b-201');
