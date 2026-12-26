@@ -274,3 +274,189 @@ test.describe('알림 배너의 지금 동작', () => {
     await expect(banner(page)).toBeFocused();
   });
 });
+
+type Permission = 'default' | 'granted' | 'denied';
+type FakeNotification = { title: string; body: string; closed: boolean; onclick: (() => void) | null };
+type FakeWindow = { notifications: FakeNotification[]; permissionRequests: number; focused: number };
+
+/** 브라우저 알림을 기록만 하는 가짜로 바꾼다. 권한은 permission에서 시작하고, 요청하면 answer가 된다. */
+async function fakeNotifications(page: Page, permission: Permission, answer: Permission = permission) {
+  await page.addInitScript(
+    ([initial, next]) => {
+      const fake = Object.assign(window, { notifications: [], permissionRequests: 0, focused: 0 }) as unknown as FakeWindow;
+      window.focus = () => void fake.focused++;
+      class Fake {
+        static permission = initial;
+        static async requestPermission() {
+          fake.permissionRequests++;
+          return (Fake.permission = next);
+        }
+        body: string;
+        closed = false;
+        onclick: (() => void) | null = null;
+        constructor(public title: string, options: NotificationOptions = {}) {
+          this.body = options.body ?? '';
+          fake.notifications.push(this);
+        }
+        close() {
+          this.closed = true;
+        }
+      }
+      Object.defineProperty(window, 'Notification', { value: Fake, configurable: true });
+    },
+    [permission, answer] as const,
+  );
+}
+
+/** 지금까지 띄운 브라우저 알림 */
+const notifications = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as FakeWindow).notifications.map(({ title, body, closed }) => ({ text: `${title}\n${body}`, closed })),
+  );
+const openNotifications = async (page: Page) => (await notifications(page)).filter(({ closed }) => !closed).length;
+const permissionRequests = (page: Page) => page.evaluate(() => (window as unknown as FakeWindow).permissionRequests);
+const enable = (page: Page) => page.getByRole('button', { name: '브라우저 알림 켜기' });
+const ENABLED = '브라우저 알림이 켜져 있습니다.';
+const DENIED = '브라우저 설정에서 알림을 허용해야 받을 수 있습니다.';
+
+// AC: US-2-3/AC-11
+test('AC-11 · 브라우저 알림 켜기: 버튼을 탭해 허용하면 켜져 있다는 문구가 보인다', async ({ page }) => {
+  await fakeNotifications(page, 'default', 'granted');
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await expect(enable(page)).toBeVisible();
+  expect(await permissionRequests(page)).toBe(0);
+
+  await enable(page).click();
+
+  await expect(page.getByText(ENABLED)).toBeVisible();
+  await expect(enable(page)).toHaveCount(0);
+  expect(await permissionRequests(page)).toBe(1);
+});
+
+// AC: US-2-3/AC-12
+test('AC-12 · 브라우저 알림 권한을 거부함: 안내가 보이고 08:30에 알림 배너만 보인다', async ({ page }) => {
+  await fakeNotifications(page, 'default', 'denied');
+  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await enable(page).click();
+
+  await expect(page.getByText(DENIED)).toBeVisible();
+  await expect(enable(page)).toHaveCount(0);
+
+  await page.clock.runFor('31:00');
+  await expect(banner(page)).toHaveCount(1);
+  expect(await notifications(page)).toEqual([]);
+});
+
+// AC: US-2-3/AC-12
+test('AC-12 · 브라우저 알림을 지원하지 않는 브라우저: 버튼과 문구 없이 알림 배너만 보인다', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'Notification'));
+  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+
+  expect(await page.evaluate(() => 'Notification' in window)).toBe(false);
+  await expect(banner(page)).toHaveCount(1);
+  await expect(enable(page)).toHaveCount(0);
+  await expect(page.getByText(ENABLED)).toHaveCount(0);
+  await expect(page.getByText(DENIED)).toHaveCount(0);
+});
+
+// AC: US-2-3/AC-13
+test('AC-13 · 브라우저 알림 받기: 08:30이 되면 알림 배너와 함께 한 번 뜬다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T08:00', path: '/home', plan: actionPlan, setting: reminderSetting });
+  expect(await notifications(page)).toEqual([]);
+
+  await page.clock.runFor('31:00');
+
+  await expect(banner(page)).toHaveCount(1);
+  const shown = await notifications(page);
+  expect(shown).toHaveLength(1);
+  expect(shown[0].closed).toBe(false);
+  expect(shown[0].text).toContain('멘토링 · 월 08:30');
+  expect(shown[0].text).toContain('오늘 실천할 멘토링 목표가 1개 남아 있어요!');
+});
+
+// AC: US-2-3/AC-13
+test('AC-13 · 브라우저 알림 받기: 알림 배너가 뜨지 않으면 브라우저 알림도 뜨지 않는다', async ({ page, context }) => {
+  const missed: Setup[] = [
+    { now: '2026-12-07T08:00', path: '/home', plan: donePlan, setting: reminderSetting },
+    { now: '2026-12-08T08:00', path: '/home', plan: actionPlan, setting: reminderSetting },
+    { now: '2026-12-07T09:00', path: '/home', plan: actionPlan, setting: { ...reminderSetting, savedAt: '2026-12-07T00:00:00.000Z' } },
+  ];
+  await page.close();
+  for (const setup of missed) {
+    const tab = await context.newPage();
+    await tab.addInitScript(() => {
+      if (!sessionStorage.getItem('cleared')) localStorage.clear();
+      sessionStorage.setItem('cleared', 'true');
+    });
+    await fakeNotifications(tab, 'granted');
+    await open(tab, setup);
+    await tab.clock.runFor('31:00');
+    await expect(banner(tab)).toHaveCount(0);
+    expect(await notifications(tab)).toEqual([]);
+    await tab.close();
+  }
+});
+
+// AC: US-2-3/AC-13
+test('AC-13 · 브라우저 알림 받기: 새로 고침하면 같은 날 다시 뜨지 않는다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T09:10', path: '/home', plan: actionPlan, setting: reminderSetting });
+  expect(await openNotifications(page)).toBe(1);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '홈', exact: true })).toBeVisible();
+  await page.clock.runFor('01:00');
+  expect(await notifications(page)).toEqual([]);
+});
+
+// AC: US-2-3/AC-13
+test('AC-13 · 브라우저 알림 받기: 목표를 모두 완료하면 브라우저 알림도 닫힌다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T08:30', path: '/home', plan: actionPlan, setting: reminderSetting });
+  expect(await openNotifications(page)).toBe(1);
+
+  await page.getByRole('checkbox', { name: REVIEW }).click();
+  await page.clock.runFor('00:02');
+  await expect(banner(page)).toHaveCount(0);
+  expect(await openNotifications(page)).toBe(0);
+});
+
+// AC: US-2-3/AC-13
+test('AC-13 · 브라우저 알림 받기: 날이 바뀌면 브라우저 알림도 닫힌다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T23:58', path: '/home', plan: actionPlan, setting: reminderSetting });
+  expect(await openNotifications(page)).toBe(1);
+
+  await page.clock.runFor('02:05');
+  await expect(banner(page)).toHaveCount(0);
+  expect(await openNotifications(page)).toBe(0);
+});
+
+// AC: US-2-3/AC-14
+test('AC-14 · 알림 하나를 탭하면 둘 다 닫기: 브라우저 알림을 탭하면 앱 탭이 앞으로 나오고 홈이 열린다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await expect(banner(page)).toHaveCount(1);
+  expect(await openNotifications(page)).toBe(1);
+
+  await page.evaluate(() => (window as unknown as FakeWindow).notifications[0].onclick?.());
+
+  await expect(page).toHaveURL(/\/home$/);
+  expect(await page.evaluate(() => (window as unknown as FakeWindow).focused)).toBe(1);
+  await expect(banner(page)).toHaveCount(0);
+  expect(await openNotifications(page)).toBe(0);
+});
+
+// AC: US-2-3/AC-14
+test('AC-14 · 알림 하나를 탭하면 둘 다 닫기: 알림 배너를 탭해도 홈이 열리고 브라우저 알림이 닫힌다', async ({ page }) => {
+  await fakeNotifications(page, 'granted');
+  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  expect(await openNotifications(page)).toBe(1);
+
+  await banner(page).click();
+
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(banner(page)).toHaveCount(0);
+  expect(await openNotifications(page)).toBe(0);
+});
