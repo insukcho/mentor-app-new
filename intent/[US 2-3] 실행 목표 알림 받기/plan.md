@@ -42,7 +42,7 @@
 | T8 | 인수 테스트 작성 (Red) · `window.Notification`을 가짜로 바꿔 권한 요청, 문구, 탭, 닫힘을 기록한다 | `tests/e2e/US-2-3.spec.ts` | `npm run check:ac` 통과 · 새 테스트 실패 | 완료(6275961) |
 | T9 | 권한 켜기 · [브라우저 알림 켜기] 버튼과 상태 문구를 더한다 | `src/reminder/browser-notification.ts` · `src/pages/reminders.ts` · `src/main.ts` · `src/styles/reminder.css` | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-11\|AC-12"` 통과 | 완료(242467f) |
 | T10 | 브라우저 알림 구독자 · `due`에서 권한과 남은 목표를 확인해 띄우고, `tick`에서 남은 목표가 없거나 날이 바뀌면 닫는다 · 문구는 배너와 함께 쓴다 | `src/reminder/browser-notification.ts` · `src/reminder/banner.ts` · `src/main.ts` | `npx playwright test tests/e2e/US-2-3.spec.ts -g "AC-13"` 통과 | 완료(5840367) |
-| T11 | 함께 닫기 · 배너와 브라우저 알림이 각각 `close`를 내놓고, `src/main.ts`가 어느 쪽을 탭해도 둘 다 닫고 `/home`을 연다 | `src/reminder/browser-notification.ts` · `src/reminder/banner.ts` · `src/main.ts` | `npm test` · `npm run typecheck` · `npm run check:ac` 통과 | 대기 |
+| T11 | 함께 닫기 · 배너와 브라우저 알림이 각각 `close`를 내놓고, `src/main.ts`가 어느 쪽을 탭해도 둘 다 닫고 `/home`을 연다 | `src/reminder/browser-notification.ts` · `src/reminder/banner.ts` · `src/main.ts` | `npm test` · `npm run typecheck` · `npm run check:ac` 통과 | 완료(e9d24f7) |
 
 ## 결정
 - 사용자 요청에 따라 단위 테스트를 인수 테스트보다 먼저 쓴다. 그래서 T0이 단위 테스트이고 T1이 인수 테스트다.
