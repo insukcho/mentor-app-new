@@ -14,8 +14,8 @@ import { mountQuestionnaire } from './pages/questionnaire';
 import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
-import { mountReminderBanner } from './reminder/banner';
-import { notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
+import { mountReminderBanner, reminderText } from './reminder/banner';
+import { mountBrowserNotification, notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
 import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
@@ -102,5 +102,10 @@ mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
   subscribe: reminderScheduler.subscribe,
   remaining: remainingGoals,
   onOpen: () => navigate('/home'),
+});
+mountBrowserNotification({
+  subscribe: reminderScheduler.subscribe,
+  remaining: remainingGoals,
+  text: reminderText,
 });
 reminderScheduler.start();

@@ -1,11 +1,17 @@
 import { el } from '../dom';
 import type { ReminderListener } from './scheduler';
 
-/** 알림 카드의 문구. 알림 배너와 알림 미리보기가 함께 쓴다. (와이어프레임 goal-reminder) */
+/** 알림의 문구. 알림 카드와 브라우저 알림이 함께 쓴다. (와이어프레임 goal-reminder) */
+export function reminderText(weekday: string, time: string, remaining: number): { when: string; message: string } {
+  return { when: `멘토링 · ${weekday} ${time}`, message: `오늘 실천할 멘토링 목표가 ${remaining}개 남아 있어요!` };
+}
+
+/** 알림 카드의 내용. 알림 배너와 알림 미리보기가 함께 쓴다. (와이어프레임 goal-reminder) */
 export function reminderLines(weekday: string, time: string, remaining: number): HTMLElement[] {
+  const { when, message } = reminderText(weekday, time, remaining);
   return [
-    el('span', { className: 'reminder-card__when' }, `멘토링 · ${weekday} ${time}`),
-    el('strong', {}, `오늘 실천할 멘토링 목표가 ${remaining}개 남아 있어요!`),
+    el('span', { className: 'reminder-card__when' }, when),
+    el('strong', {}, message),
     el('span', { className: 'reminder-card__hint' }, '탭하면 액션 플랜 화면으로 이동'),
   ];
 }
