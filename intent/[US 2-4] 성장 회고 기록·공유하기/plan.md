@@ -31,7 +31,7 @@
 | T2 | 성장 회고 화면 열기 · `/retro` 라우트, 달성률 카드, 홈 화면의 [성장 회고] 링크, `/home`으로 보내기 | `src/router.ts` · `tests/unit/router.test.ts` · `src/main.ts` · `src/pages/retro.ts` · `src/pages/home.ts` · `src/styles/retro.css` · `src/styles/home.css` · `index.html` | `npx playwright test tests/e2e/US-2-4.spec.ts -g "AC-6"` · `npx playwright test tests/e2e/US-2-2.spec.ts` 통과 | 완료 (`7a4a76a`) |
 | T3 | 회고 입력 폼 · 업무 적용 회고, 별점, 멘토에게 전하는 말, 임시 저장 시각, 공유 | `src/pages/retro.ts` · `src/main.ts` · `src/styles/retro.css` | `npx playwright test tests/e2e/US-2-4.spec.ts -g "AC-1\|AC-2\|AC-3\|AC-4"` 통과 | 완료 (`846bab0`) |
 | T4 | 불러오기 로직 · 질문지에 불러오기 여부를 저장하고, 회차와 회고 요약 문구를 만든다 | `src/questionnaire/store.ts` · `src/questionnaire/retro-summary.ts` · `src/booking/round.ts` · `tests/unit/questionnaire/store.test.ts` · `tests/unit/questionnaire/retro-summary.test.ts` · `tests/unit/booking/round.test.ts` | `npm run test:unit` · `npm run typecheck` 통과 | 완료 (`e45face`) |
-| T5 | 질문지 화면의 불러오기 옵션 · 체크박스, 회차, 잠김 처리 | `src/pages/questionnaire.ts` · `src/main.ts` · `src/styles/questionnaire.css` | `npx playwright test tests/e2e/US-2-4.spec.ts tests/e2e/US-1-4.spec.ts` · `npm run typecheck` · `npm run check` 통과 | 완료 |
+| T5 | 질문지 화면의 불러오기 옵션 · 체크박스, 회차, 잠김 처리 | `src/pages/questionnaire.ts` · `src/main.ts` · `src/styles/questionnaire.css` | `npx playwright test tests/e2e/US-2-4.spec.ts tests/e2e/US-1-4.spec.ts` · `npm run typecheck` · `npm run check` 통과 | 완료 (`1d98636`) |
 
 ## 결정
 - 끝난 액션 플랜은 `mentoring.endedPlan`에 fixture의 `endedPlan` 모양 그대로 둔다. 앱은 읽기만 한다.
