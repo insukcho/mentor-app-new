@@ -11,6 +11,8 @@ export type QuestionnaireDraft = {
   concern: string;
   /** 멘토에게 묻고 싶은 핵심 질문. 항상 3칸이다. */
   questions: string[];
+  /** 이전 액션 플랜의 달성률과 회고 요약을 불러올지 정한다. 없으면 꺼진 것이다. (US 2-4) */
+  attachRetro?: boolean;
 };
 
 export type Questionnaire = QuestionnaireDraft & {
@@ -39,6 +41,7 @@ export function createQuestionnaireStore(storage: KeyValueStorage) {
     role: draft.role,
     concern: draft.concern,
     questions: Array.from({ length: QUESTION_COUNT }, (_, i) => draft.questions[i] ?? ''),
+    ...(draft.attachRetro ? { attachRetro: true } : {}),
   });
 
   const write = (bookingId: string, value: Questionnaire): Questionnaire => {
