@@ -3,7 +3,7 @@
 .filter { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border: 1px solid #cbd5e1; }
 .filter label { color: #64748b; }
 .filter select { flex: 1; border: 0; font: inherit; font-weight: 700; background: transparent; }
-.filters button { width: 100%; padding: 12px; border: 0; background: #1e293b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.filters button { width: 100%; padding: 12px; border: 0; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .results h2 { font-size: 1.1rem; }
 .count { color: #2563eb; }
 .mentor-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
