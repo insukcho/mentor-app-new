@@ -2,14 +2,18 @@ import type { Mentor } from '../data/mentors';
 import { el } from '../dom';
 import { slotLabel } from '../booking/slots';
 import type { Booking } from '../booking/store';
+import { retroAttachLabel, retroSummary } from '../questionnaire/retro-summary';
 import { canShare, emptyDraft, QUESTION_COUNT, type Questionnaire, type QuestionnaireDraft } from '../questionnaire/store';
 import { isLocked, remainingLabel, savedTimeLabel } from '../questionnaire/timing';
+import type { SharedRetro } from '../retro/store';
 import { MODE_LABELS } from './booking-complete';
 
 export type QuestionnaireInput = {
   /** 저장해 둔 질문지. 없으면 빈 질문지로 연다. */
   saved?: Questionnaire;
   now: Date;
+  /** 예약한 멘토에게 공유한 회고와 이번 회차. 공유한 회고가 없으면 없고, 불러오기 옵션과 회차를 숨긴다. (US-2-4/AC-7 · AC-8) */
+  previous?: { retro: SharedRetro; round: number };
   /** 입력할 때마다 부른다. 저장한 질문지를 돌려준다. */
   onSave: (draft: QuestionnaireDraft) => Questionnaire;
   /** [멘토에게 공유하기]를 누르면 부른다. 저장한 질문지를 돌려준다. */
@@ -20,17 +24,36 @@ function field(label: string, control: HTMLTextAreaElement | HTMLInputElement): 
   return el('label', { className: 'field' }, el('span', {}, label), control);
 }
 
+/** 회고 불러오기 체크박스 (와이어프레임 retro-attach). 이름은 제목이고 요약은 설명이다. */
+function retroOption(retro: SharedRetro, checked: boolean) {
+  const checkbox = el('input', { type: 'checkbox', checked });
+  const title = el('strong', { id: 'retro-attach-title' }, retroAttachLabel(retro));
+  const summary = el('span', { id: 'retro-attach-summary' }, retroSummary(retro));
+  checkbox.setAttribute('aria-labelledby', title.id);
+  checkbox.setAttribute('aria-describedby', summary.id);
+  const node = el('label', { className: 'retro-attach' }, checkbox, el('span', { className: 'retro-attach__text' }, title, summary));
+  return { node, checkbox };
+}
+
 /** 사전 질문지 화면 (와이어프레임 questionnaire) */
 export function mountQuestionnaire(root: HTMLElement, booking: Booking, mentor: Mentor, input: QuestionnaireInput): void {
   const saved = input.saved;
   const locked = isLocked(booking.at, input.now);
   const draft = saved ?? { ...emptyDraft(), savedAt: '' };
 
+  const previous = input.previous;
   const summary = el(
     'p',
     { className: 'questionnaire-summary' },
-    `${mentor.name} · ${slotLabel(booking.at)} · ${MODE_LABELS[booking.mode]} · ${remainingLabel(booking.at, input.now)}`,
+    [
+      mentor.name,
+      ...(previous ? [`${previous.round}회차 세션`] : []),
+      slotLabel(booking.at),
+      MODE_LABELS[booking.mode],
+      remainingLabel(booking.at, input.now),
+    ].join(' · '),
   );
+  const attach = previous && retroOption(previous.retro, Boolean(draft.attachRetro));
 
   const role = el('input', { type: 'text', value: draft.role });
   const concern = el('textarea', { rows: 3, value: draft.concern });
@@ -53,11 +76,13 @@ export function mountQuestionnaire(root: HTMLElement, booking: Booking, mentor: 
     role: role.value,
     concern: concern.value,
     questions: questions.map((q) => q.value),
+    attachRetro: attach?.checkbox.checked,
   });
 
   const form = el(
     'form',
     { className: 'questionnaire-form' },
+    ...(attach ? [attach.node] : []),
     field('현재 직무 · 기술 스택', role),
     field('가장 해결하고 싶은 커리어 고민', concern),
     el(
@@ -79,6 +104,7 @@ export function mountQuestionnaire(root: HTMLElement, booking: Booking, mentor: 
   // 세션 2시간 전부터는 고칠 수 없다. 입력칸을 잠그고 [읽기 전용]만 보인다. (US-1-4/AC-5 · AC-6)
   if (locked) {
     for (const control of [role, concern, ...questions]) control.disabled = true;
+    if (attach) attach.checkbox.disabled = true;
     submit.textContent = '읽기 전용';
     submit.disabled = true;
     const notice = el('p', { className: 'lock-notice' }, '원활한 상담 준비를 위해 세션 2시간 전부터는 질문지 수정이 제한됩니다.');

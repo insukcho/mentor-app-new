@@ -3,6 +3,7 @@ import { remainingToday } from './action-plan/today';
 import { chrisAvailability, mentorSlotsOf } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
+import { sessionRound } from './booking/round';
 import { createBookingStore } from './booking/store';
 import { createGoalStore } from './goals/store';
 import { mountBooking } from './pages/booking';
@@ -59,7 +60,9 @@ function render(): void {
     const mentor = booking && mentors.find((m) => m.name === booking.mentor);
     // 저장되지 않은 예약이면 멘토 찾기로 보낸다. (US 1-4 plan.md 결정)
     if (!booking || !mentor) return redirect('/mentors');
+    const retro = retros.sharedWith(mentor.name);
     return mountQuestionnaire(root, booking, mentor, {
+      previous: retro && { retro, round: sessionRound(sessions, mentor.name) },
       saved: questionnaires.get(booking.id),
       now: new Date(),
       onSave: (draft) => questionnaires.save(booking.id, draft, new Date()),
