@@ -9,7 +9,30 @@ export type RemindersInput = {
   remaining: (now: Date) => number;
   /** 요일이나 시간을 바꾸면 바로 부른다. */
   onChange: (settings: ReminderSettings) => void;
+  /** 브라우저 알림 권한. 지원하지 않는 브라우저면 없다. */
+  permission: () => NotificationPermission | undefined;
+  /** [브라우저 알림 켜기]를 탭하면 부른다. 크리스가 권한을 정하면 끝난다. */
+  onEnableNotification: () => Promise<void>;
 };
+
+/** 브라우저 알림을 켜는 버튼이나 권한 상태 문구. 권한을 정하면 버튼을 문구로 바꾼다. (US-2-3/AC-11 · AC-12) */
+function notificationSetting(input: RemindersInput): HTMLElement {
+  const area = el('div', { className: 'reminder-notification' });
+  area.setAttribute('aria-live', 'polite');
+  const refresh = () => {
+    const permission = input.permission();
+    if (!permission) return area.replaceChildren();
+    if (permission === 'granted') return area.replaceChildren(el('p', {}, '브라우저 알림이 켜져 있습니다.'));
+    if (permission === 'denied') return area.replaceChildren(el('p', {}, '브라우저 설정에서 알림을 허용해야 받을 수 있습니다.'));
+    const button = el('button', { type: 'button' }, '브라우저 알림 켜기');
+    button.addEventListener('click', () => {
+      void input.onEnableNotification().then(refresh);
+    });
+    area.replaceChildren(button);
+  };
+  refresh();
+  return area;
+}
 
 /** 알림 설정 화면 (와이어프레임 goal-reminder) */
 export function mountReminders(root: HTMLElement, input: RemindersInput): void {
@@ -73,6 +96,7 @@ export function mountReminders(root: HTMLElement, input: RemindersInput): void {
       days,
       el('h2', {}, el('label', { htmlFor: time.id }, '시간')),
       el('div', { className: 'reminder-time' }, time, el('span', { id: 'reminder-zone' }, '내 현지 시간 (서울, UTC+9)')),
+      notificationSetting(input),
       previewSection,
       el('p', { className: 'reminder-note' }, '오늘의 미완료 목표가 없으면 알림을 보내지 않습니다.'),
     ),

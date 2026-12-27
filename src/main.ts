@@ -14,7 +14,9 @@ import { mountQuestionnaire } from './pages/questionnaire';
 import { mountReminders } from './pages/reminders';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
-import { startReminderBanner } from './reminder/banner';
+import { mountReminderBanner, reminderText } from './reminder/banner';
+import { mountBrowserNotification, notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
+import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
@@ -66,8 +68,8 @@ function render(): void {
     if (!plan) return redirect('/mentors');
     return mountHome(root, plan, {
       now: () => new Date(),
-      onToggleDone: actionPlans.toggleDone,
-      onMoveToToday: actionPlans.moveToToday,
+      onToggleDone: (id) => actionPlans.toggleDone(id),
+      onMoveToToday: (id) => actionPlans.moveToToday(id),
     });
   }
   if (route.name === 'reminders') {
@@ -76,6 +78,8 @@ function render(): void {
       now: () => new Date(),
       remaining: remainingGoals,
       onChange: (settings) => reminders.save(settings, new Date()),
+      permission: notificationPermission,
+      onEnableNotification: requestNotificationPermission,
     });
   }
   if (route.name === 'sessionGoals') {
@@ -92,9 +96,23 @@ function render(): void {
 }
 
 startRouter(render);
-startReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
-  state: reminderState,
+
+const reminderScheduler = createReminderScheduler({ state: reminderState, onChecked: (date) => reminders.markChecked(date) });
+/** 알림 배너와 브라우저 알림 중 어느 쪽을 탭해도 둘 다 닫고 홈을 연다. (US-2-3/AC-14) */
+const openFromReminder = () => {
+  reminderBanner.close();
+  browserNotification.close();
+  navigate('/home');
+};
+const reminderBanner = mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
+  subscribe: (listener) => reminderScheduler.subscribe(listener),
   remaining: remainingGoals,
-  onChecked: reminders.markChecked,
-  onOpen: () => navigate('/home'),
+  onOpen: openFromReminder,
 });
+const browserNotification = mountBrowserNotification({
+  subscribe: (listener) => reminderScheduler.subscribe(listener),
+  remaining: remainingGoals,
+  text: reminderText,
+  onOpen: openFromReminder,
+});
+reminderScheduler.start();

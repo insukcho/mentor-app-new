@@ -11,3 +11,6 @@ button.reminder-card { cursor: pointer; }
 .reminder-time input { border: 0; background: transparent; color: #111827; font: inherit; }
 .reminder-note { margin: 12px 0 0; padding: 16px 12px; border: 2px dashed #cbd5e1; color: #64748b; }
 .reminder-card__when, .reminder-card__hint { color: #cbd5e1; font-size: 0.9rem; }
+.reminder-notification { margin-top: 16px; }
+.reminder-notification p { margin: 0; color: #64748b; }
+.reminder-notification button { padding: 10px 16px; border: 2px solid #2563eb; background: #fff; color: #2563eb; font: inherit; font-weight: 700; cursor: pointer; }

@@ -22,7 +22,7 @@ export type Questionnaire = QuestionnaireDraft & {
 
 const KEY = 'mentoring.questionnaires';
 
-export const emptyDraft = (): QuestionnaireDraft => ({ role: '', concern: '', questions: Array(QUESTION_COUNT).fill('') });
+export const emptyDraft = (): QuestionnaireDraft => ({ role: '', concern: '', questions: Array<string>(QUESTION_COUNT).fill('') });
 
 /** 공유할 수 있는지 판단한다. 직무 · 고민과 질문 1개 이상이 있어야 한다. (US-1-4/AC-2) */
 export function canShare(draft: QuestionnaireDraft): boolean {
@@ -32,7 +32,7 @@ export function canShare(draft: QuestionnaireDraft): boolean {
 export function createQuestionnaireStore(storage: KeyValueStorage) {
   const readAll = (): Record<string, Questionnaire> => {
     const value = readJson(storage, KEY);
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, Questionnaire>) : {};
   };
 
   const normalize = (draft: QuestionnaireDraft): QuestionnaireDraft => ({

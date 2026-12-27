@@ -23,8 +23,8 @@ const KEY = 'mentoring.actionPlan';
 
 export function createActionPlanStore(storage: KeyValueStorage) {
   const read = (): ActionPlan | undefined => {
-    const value = readJson(storage, KEY);
-    return value && typeof value.mentor === 'string' && Array.isArray(value.goals) ? value : undefined;
+    const value = readJson(storage, KEY) as Partial<ActionPlan> | null | undefined;
+    return value && typeof value.mentor === 'string' && Array.isArray(value.goals) ? (value as ActionPlan) : undefined;
   };
 
   /** id가 같은 목표만 바꿔 저장하고, 저장한 액션 플랜을 돌려준다. */
