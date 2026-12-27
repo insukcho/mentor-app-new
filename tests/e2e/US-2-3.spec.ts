@@ -287,9 +287,9 @@ async function fakeNotifications(page: Page, permission: Permission, answer: Per
       window.focus = () => void fake.focused++;
       class Fake {
         static permission = initial;
-        static async requestPermission() {
+        static requestPermission() {
           fake.permissionRequests++;
-          return (Fake.permission = next);
+          return Promise.resolve((Fake.permission = next));
         }
         body: string;
         closed = false;

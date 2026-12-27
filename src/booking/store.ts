@@ -23,7 +23,7 @@ const FIRST_ID = 201;
 export function createBookingStore(storage: KeyValueStorage) {
   const readAll = (): Booking[] => {
     const value = readJson(storage, KEY);
-    return Array.isArray(value) ? value : [];
+    return Array.isArray(value) ? (value as Booking[]) : [];
   };
 
   return {

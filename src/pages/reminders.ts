@@ -25,9 +25,8 @@ function notificationSetting(input: RemindersInput): HTMLElement {
     if (permission === 'granted') return area.replaceChildren(el('p', {}, '브라우저 알림이 켜져 있습니다.'));
     if (permission === 'denied') return area.replaceChildren(el('p', {}, '브라우저 설정에서 알림을 허용해야 받을 수 있습니다.'));
     const button = el('button', { type: 'button' }, '브라우저 알림 켜기');
-    button.addEventListener('click', async () => {
-      await input.onEnableNotification();
-      refresh();
+    button.addEventListener('click', () => {
+      void input.onEnableNotification().then(refresh);
     });
     area.replaceChildren(button);
   };

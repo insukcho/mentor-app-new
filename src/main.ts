@@ -68,8 +68,8 @@ function render(): void {
     if (!plan) return redirect('/mentors');
     return mountHome(root, plan, {
       now: () => new Date(),
-      onToggleDone: actionPlans.toggleDone,
-      onMoveToToday: actionPlans.moveToToday,
+      onToggleDone: (id) => actionPlans.toggleDone(id),
+      onMoveToToday: (id) => actionPlans.moveToToday(id),
     });
   }
   if (route.name === 'reminders') {
@@ -97,7 +97,7 @@ function render(): void {
 
 startRouter(render);
 
-const reminderScheduler = createReminderScheduler({ state: reminderState, onChecked: reminders.markChecked });
+const reminderScheduler = createReminderScheduler({ state: reminderState, onChecked: (date) => reminders.markChecked(date) });
 /** 알림 배너와 브라우저 알림 중 어느 쪽을 탭해도 둘 다 닫고 홈을 연다. (US-2-3/AC-14) */
 const openFromReminder = () => {
   reminderBanner.close();
@@ -105,12 +105,12 @@ const openFromReminder = () => {
   navigate('/home');
 };
 const reminderBanner = mountReminderBanner(document.querySelector<HTMLElement>('#reminder')!, {
-  subscribe: reminderScheduler.subscribe,
+  subscribe: (listener) => reminderScheduler.subscribe(listener),
   remaining: remainingGoals,
   onOpen: openFromReminder,
 });
 const browserNotification = mountBrowserNotification({
-  subscribe: reminderScheduler.subscribe,
+  subscribe: (listener) => reminderScheduler.subscribe(listener),
   remaining: remainingGoals,
   text: reminderText,
   onOpen: openFromReminder,

@@ -4,7 +4,7 @@
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** key에 저장된 JSON을 읽는다. 저장한 적이 없거나 읽을 수 없으면 undefined다. 형태는 확인하지 않는다. */
-export function readJson(storage: KeyValueStorage, key: string): any {
+export function readJson(storage: KeyValueStorage, key: string): unknown {
   try {
     return JSON.parse(storage.getItem(key) ?? '');
   } catch {

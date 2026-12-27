@@ -13,11 +13,15 @@ const CHECKED_KEY = 'mentoring.reminderCheckedOn';
 /** 설정을 저장한 적이 없으면 평일 08:30에 알린다. (US-2-3/AC-3) */
 const defaultSettings = (): SavedReminderSettings => ({ days: ['월', '화', '수', '목', '금'], time: '08:30' });
 
-const isSettings = (value: any): value is SavedReminderSettings =>
-  Array.isArray(value?.days) &&
-  value.days.every((day: unknown) => WEEKDAYS.includes(day as string)) &&
-  typeof value.time === 'string' &&
-  /^([01]\d|2[0-3]):[0-5]\d$/.test(value.time);
+const isSettings = (value: unknown): value is SavedReminderSettings => {
+  const settings = value as Partial<SavedReminderSettings> | null | undefined;
+  return (
+    Array.isArray(settings?.days) &&
+    settings.days.every((day) => WEEKDAYS.includes(day)) &&
+    typeof settings.time === 'string' &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(settings.time)
+  );
+};
 
 export function createReminderStore(storage: KeyValueStorage) {
   return {

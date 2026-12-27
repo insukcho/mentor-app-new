@@ -11,7 +11,7 @@ const KEY = 'mentoring.sessionGoals';
 export function createGoalStore(storage: KeyValueStorage) {
   const readAll = (): Record<string, unknown> => {
     const value = readJson(storage, KEY);
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
   };
 
   const get = (sessionId: string): string[] => {
