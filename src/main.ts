@@ -20,6 +20,7 @@ import { mountBrowserNotification, notificationPermission, requestNotificationPe
 import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { readEndedPlan } from './retro/ended-plan';
+import { createRetroStore } from './retro/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -28,6 +29,7 @@ const questionnaires = createQuestionnaireStore(localStorage);
 const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
 const reminders = createReminderStore(localStorage);
+const retros = createRetroStore(localStorage);
 const reminderState = () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() });
 const remainingGoals = (now: Date) => remainingToday(actionPlans.get(), now);
 
@@ -79,7 +81,11 @@ function render(): void {
     const endedPlan = readEndedPlan(localStorage, new Date());
     // 끝난 액션 플랜이 없으면 홈으로 보낸다. (US-2-4/AC-6)
     if (!endedPlan) return redirect('/home');
-    return mountRetro(root, endedPlan);
+    return mountRetro(root, endedPlan, {
+      saved: retros.get(endedPlan),
+      onSave: (draft) => retros.save(endedPlan, draft, new Date()),
+      onShare: (draft) => retros.share(endedPlan, draft, new Date()),
+    });
   }
   if (route.name === 'reminders') {
     return mountReminders(root, {
