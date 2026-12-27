@@ -8,6 +8,7 @@ export type Route =
   | { name: 'questionnaire'; bookingId: string }
   | { name: 'home' }
   | { name: 'reminders' }
+  | { name: 'retro' }
   | { name: 'sessionGoals'; sessionId: string };
 
 /** 화면을 바꿀 때 history에 남기는 상태. 멘토 찾기에서 왔는지 표시한다. */
@@ -15,6 +16,7 @@ export type HistoryState = { fromSearch?: boolean } | null;
 
 const HOME = /^\/home\/?$/;
 const REMINDERS = /^\/reminders\/?$/;
+const RETRO = /^\/retro\/?$/;
 const PROFILE = /^\/mentors\/([^/]+)\/?$/;
 const BOOKING = /^\/mentors\/([^/]+)\/booking\/?$/;
 const QUESTIONNAIRE = /^\/bookings\/([^/]+)\/questionnaire\/?$/;
@@ -25,6 +27,7 @@ const SESSION_GOALS = /^\/sessions\/([^/]+)\/?$/;
 export function matchRoute(pathname: string): Route {
   if (HOME.test(pathname)) return { name: 'home' };
   if (REMINDERS.test(pathname)) return { name: 'reminders' };
+  if (RETRO.test(pathname)) return { name: 'retro' };
   const profile = PROFILE.exec(pathname);
   if (profile) return { name: 'profile', mentorName: decodeURIComponent(profile[1]) };
   const booking = BOOKING.exec(pathname);

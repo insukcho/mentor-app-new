@@ -69,6 +69,15 @@ describe('createQuestionnaireStore · 질문지 저장', () => {
     expect(saved.questions[2]).toBe('새 질문');
   });
 
+  // AC: US-2-4/AC-7 (단위)
+  it('불러오기를 켠 것은 저장하고, 끄면 필드를 두지 않는다', () => {
+    const store = createQuestionnaireStore(storage);
+    store.share('b-201', { ...draft, attachRetro: true }, T1);
+    expect(store.get('b-201')?.attachRetro).toBe(true);
+    store.save('b-201', { ...draft, attachRetro: false }, T2);
+    expect(store.get('b-201')).not.toHaveProperty('attachRetro');
+  });
+
   it('예약 id마다 따로 저장한다', () => {
     const store = createQuestionnaireStore(storage);
     store.save('b-201', draft, T1);

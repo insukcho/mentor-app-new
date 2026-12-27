@@ -3,6 +3,7 @@ import { remainingToday } from './action-plan/today';
 import { chrisAvailability, mentorSlotsOf } from './data/availability';
 import { mentors } from './data/mentors';
 import { sessions } from './data/sessions';
+import { sessionRound } from './booking/round';
 import { createBookingStore } from './booking/store';
 import { createGoalStore } from './goals/store';
 import { mountBooking } from './pages/booking';
@@ -12,12 +13,15 @@ import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
 import { mountReminders } from './pages/reminders';
+import { mountRetro } from './pages/retro';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
 import { mountReminderBanner, reminderText } from './reminder/banner';
 import { mountBrowserNotification, notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
 import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
+import { readEndedPlan } from './retro/ended-plan';
+import { createRetroStore } from './retro/store';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -26,6 +30,7 @@ const questionnaires = createQuestionnaireStore(localStorage);
 const actionPlans = createActionPlanStore(localStorage);
 const goals = createGoalStore(localStorage);
 const reminders = createReminderStore(localStorage);
+const retros = createRetroStore(localStorage);
 const reminderState = () => ({ settings: reminders.get(), checkedOn: reminders.checkedOn() });
 const remainingGoals = (now: Date) => remainingToday(actionPlans.get(), now);
 
@@ -55,7 +60,9 @@ function render(): void {
     const mentor = booking && mentors.find((m) => m.name === booking.mentor);
     // 저장되지 않은 예약이면 멘토 찾기로 보낸다. (US 1-4 plan.md 결정)
     if (!booking || !mentor) return redirect('/mentors');
+    const retro = retros.sharedWith(mentor.name);
     return mountQuestionnaire(root, booking, mentor, {
+      previous: retro && { retro, round: sessionRound(sessions, mentor.name) },
       saved: questionnaires.get(booking.id),
       now: new Date(),
       onSave: (draft) => questionnaires.save(booking.id, draft, new Date()),
@@ -67,9 +74,20 @@ function render(): void {
     // 저장된 액션 플랜이 없으면 멘토 찾기로 보낸다. (US 2-2 plan.md 결정)
     if (!plan) return redirect('/mentors');
     return mountHome(root, plan, {
+      retroAvailable: Boolean(readEndedPlan(localStorage, new Date())),
       now: () => new Date(),
       onToggleDone: (id) => actionPlans.toggleDone(id),
       onMoveToToday: (id) => actionPlans.moveToToday(id),
+    });
+  }
+  if (route.name === 'retro') {
+    const endedPlan = readEndedPlan(localStorage, new Date());
+    // 끝난 액션 플랜이 없으면 홈으로 보낸다. (US-2-4/AC-6)
+    if (!endedPlan) return redirect('/home');
+    return mountRetro(root, endedPlan, {
+      saved: retros.get(endedPlan),
+      onSave: (draft) => retros.save(endedPlan, draft, new Date()),
+      onShare: (draft) => retros.share(endedPlan, draft, new Date()),
     });
   }
   if (route.name === 'reminders') {
