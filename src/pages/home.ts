@@ -4,6 +4,8 @@ import { isTodayGoal } from '../action-plan/today';
 import { el } from '../dom';
 
 export type HomeActions = {
+  /** 기간이 끝난 액션 플랜이 있으면 [성장 회고] 링크를 보여 준다. (US-2-4/AC-1 · AC-6) */
+  retroAvailable: boolean;
   /** 지금 시각. 기간이 있는 목표가 오늘의 목표인지 판단할 때 쓴다. */
   now: () => Date;
   /** 체크박스를 탭하면 부른다. 저장한 액션 플랜을 돌려준다. */
@@ -73,6 +75,7 @@ export function mountHome(root: HTMLElement, plan: ActionPlan, actions: HomeActi
   root.replaceChildren(
     el('h1', {}, '홈'),
     planSummary(plan),
+    ...(actions.retroAvailable ? [el('a', { href: '/retro', className: 'retro-link' }, '성장 회고')] : []),
     el('a', { href: '/reminders', className: 'reminder-link' }, '알림 설정'),
     goalSection('today', '오늘의 목표', plan.goals.filter(isToday).map(row)),
     goalSection('other', '다른 목표', plan.goals.filter((goal) => !isToday(goal)).map(row)),

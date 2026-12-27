@@ -12,12 +12,14 @@ import { mountMentorProfile } from './pages/mentor-profile';
 import { mountMentorSearch } from './pages/mentor-search';
 import { mountQuestionnaire } from './pages/questionnaire';
 import { mountReminders } from './pages/reminders';
+import { mountRetro } from './pages/retro';
 import { mountSessionGoals } from './pages/session-goals';
 import { createQuestionnaireStore } from './questionnaire/store';
 import { mountReminderBanner, reminderText } from './reminder/banner';
 import { mountBrowserNotification, notificationPermission, requestNotificationPermission } from './reminder/browser-notification';
 import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
+import { readEndedPlan } from './retro/ended-plan';
 import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -67,10 +69,17 @@ function render(): void {
     // 저장된 액션 플랜이 없으면 멘토 찾기로 보낸다. (US 2-2 plan.md 결정)
     if (!plan) return redirect('/mentors');
     return mountHome(root, plan, {
+      retroAvailable: Boolean(readEndedPlan(localStorage, new Date())),
       now: () => new Date(),
       onToggleDone: (id) => actionPlans.toggleDone(id),
       onMoveToToday: (id) => actionPlans.moveToToday(id),
     });
+  }
+  if (route.name === 'retro') {
+    const endedPlan = readEndedPlan(localStorage, new Date());
+    // 끝난 액션 플랜이 없으면 홈으로 보낸다. (US-2-4/AC-6)
+    if (!endedPlan) return redirect('/home');
+    return mountRetro(root, endedPlan);
   }
   if (route.name === 'reminders') {
     return mountReminders(root, {

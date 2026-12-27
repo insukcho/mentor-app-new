@@ -1,0 +1,9 @@
+.retro-rate { padding: 16px; background: #eff6ff; border: 2px solid #dbeafe; }
+.retro-rate p { margin: 0; }
+.retro-rate__title { font-weight: 700; }
+.retro-rate__progress { display: flex; align-items: center; gap: 12px; margin: 12px 0 8px; color: #1d4ed8; }
+.retro-rate progress { flex: 1; min-width: 0; height: 16px; appearance: none; border: 1px solid #bfdbfe; background: #fff; }
+.retro-rate progress::-webkit-progress-bar { background: #fff; }
+.retro-rate progress::-webkit-progress-value { background: #2563eb; }
+.retro-rate progress::-moz-progress-bar { background: #2563eb; }
+.retro-rate__note { color: #64748b; font-size: 0.9rem; }
