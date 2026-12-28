@@ -69,6 +69,11 @@ describe('filterMentors', () => {
     expect(result).not.toContain('Jin');
   });
 
+  // 이슈 #18
+  it('크리스보다 시간대가 빠른 멘토도 시차로 거른다: ±3시간에 시차 3시간 Leo(UTC+12)가 든다', () => {
+    expect(apply({ timezone: 3 })).toEqual(['Alex', 'Mina', 'Hana', 'Leo']);
+  });
+
   // AC: US-1-1/AC-3 (단위)
   it('15년 이상 · 빅테크 없음이면 아무도 없다', () => {
     expect(apply({ years: 15, bigTech: false })).toEqual([]);
