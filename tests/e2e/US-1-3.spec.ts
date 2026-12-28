@@ -7,7 +7,7 @@ const NOW = '2026-12-06T10:00:00+09:00';
 
 async function openBooking(page: Page, mentor: string, now = NOW) {
   await page.clock.setFixedTime(new Date(now));
-  await page.goto(`/mentors/${mentor}`);
+  await page.goto(`mentors/${mentor}`);
   await page.getByRole('link', { name: '상담 예약하기' }).click();
   await expect(page.getByRole('heading', { name: '멘토 선택' })).toBeVisible();
 }

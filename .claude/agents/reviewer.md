@@ -25,7 +25,7 @@ tools: Read, Grep, Glob, Bash
 5. **프로젝트 규칙을 판정한다.** 바뀐 파일만 `CLAUDE.md`와 비교한다. 위반은 규칙과 `파일:줄`을 함께 적는다. 이 변경 전부터 있던 문제는 "이전부터 있던 문제"로 구분한다.
 6. **검증을 실행한다.** 서로 독립된 검사는 동시에 실행한다.
    - `npm run check:ac`, `npm run typecheck`, `npm run test:unit`, `npx playwright test --fully-parallel --workers=4`를 실행한다.
-   - 인수 테스트 전에 `lsof -nP -iTCP:3000 -sTCP:LISTEN`으로 3000번 포트를 확인한다. 이미 쓰는 서버가 있으면 다른 작업 폴더의 앱을 테스트할 수 있으므로, 서버를 끄지 말고 `npx vite --port <빈 포트>`로 직접 띄운 뒤 `BASE_URL`로 테스트한다. 직접 띄운 서버만 끈다.
+   - 인수 테스트 전에 `lsof -nP -iTCP:4173 -sTCP:LISTEN`으로 4173번 포트를 확인한다. 이미 쓰는 서버가 있으면 인수 테스트가 시작하지 못하므로, 서버를 끄지 말고 `npm run build && node scripts/serve-pages.mjs <빈 포트>`로 직접 띄운 뒤 `BASE_URL=http://localhost:<빈 포트>/mentor-app-new/`로 테스트한다. 직접 띄운 서버만 끈다.
    - 실패하면 고치지 말고 실패한 테스트와 오류를 그대로 적는다.
 
 ## 보고

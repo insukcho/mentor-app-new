@@ -30,7 +30,7 @@ async function openHome(page: Page) {
     }
   }, actionPlan);
   await page.clock.setFixedTime(new Date(NOW));
-  await page.goto('/home');
+  await page.goto('home');
   await expect(page.getByRole('heading', { name: '홈', exact: true })).toBeVisible();
 }
 

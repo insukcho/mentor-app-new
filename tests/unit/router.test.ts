@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingCompletePath, bookingPath, matchRoute, profilePath, questionnairePath } from '../../src/router';
+import { bookingCompletePath, bookingPath, matchRoute, profilePath, questionnairePath, toPath, toUrl } from '../../src/router';
 
 describe('matchRoute · 주소를 화면으로 바꾼다', () => {
   it.each(['/mentors', '/mentors/', '/'])('%s는 멘토 찾기다', (path) => {
@@ -69,5 +69,25 @@ describe('profilePath · 프로필 주소를 만든다', () => {
 describe('questionnairePath · 사전 질문지 주소를 만든다', () => {
   it('예약 완료 주소 뒤에 /questionnaire를 붙인다', () => {
     expect(questionnairePath('b-201')).toBe('/bookings/b-201/questionnaire');
+  });
+});
+
+describe('toUrl · 앱 경로를 브라우저 주소로 바꾼다', () => {
+  it('앱을 제공하는 하위 경로를 앞에 붙인다', () => {
+    expect(toUrl('/mentors/Mina')).toBe('/mentor-app-new/mentors/Mina');
+  });
+});
+
+describe('toPath · 브라우저 주소를 앱 경로로 바꾼다', () => {
+  it.each([
+    ['/mentor-app-new/mentors/Mina', '/mentors/Mina'],
+    ['/mentor-app-new/', '/'],
+    ['/mentor-app-new', '/'],
+  ])('%s는 %s다', (pathname, path) => {
+    expect(toPath(pathname)).toBe(path);
+  });
+
+  it.each(['/mentors/Mina', '/mentor-app-new-2/mentors'])('%s는 앱의 하위 경로 밖이다', (pathname) => {
+    expect(toPath(pathname)).toBeUndefined();
   });
 });

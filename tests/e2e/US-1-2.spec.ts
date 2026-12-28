@@ -32,7 +32,7 @@ async function expectAc1Result(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/mentors');
+  await page.goto('mentors');
 });
 
 // AC: US-1-2/AC-1
@@ -92,4 +92,14 @@ test('AC-4 · 목록으로 돌아가기: [← 멘토 목록]과 브라우저 뒤
 
   await page.goBack();
   await expectAc1Result(page);
+});
+
+// GitHub Pages 배포에서 찾은 버그의 회귀 테스트다. spec.md에 없는 조건이라 AC 번호를 붙이지 않는다.
+test('새로고침: Mina 카드를 눌러 연 프로필은 새로고침해도 그대로 보인다', async ({ page }) => {
+  await openProfile(page, 'Mina');
+
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: '멘토 프로필' })).toBeVisible();
+  await expect(page.getByText('Mina · 시니어 백엔드 엔지니어')).toBeVisible();
 });

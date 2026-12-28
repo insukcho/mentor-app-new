@@ -1,7 +1,7 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
 import { el } from '../dom';
 import { careerLine, profileMeta, totalCareer } from '../mentors/format';
-import { bookingPath, type HistoryState } from '../router';
+import { bookingPath, toUrl, type HistoryState } from '../router';
 
 /** 제목(h2)으로 이름이 붙은 영역(region)을 만든다. */
 function section(id: string, title: string, ...children: Node[]): HTMLElement {
@@ -36,7 +36,7 @@ function specialtiesSection(mentor: Mentor): HTMLElement {
 }
 
 export function mountMentorProfile(root: HTMLElement, mentor: Mentor): void {
-  const back = el('a', { className: 'back', href: '/mentors' }, '← 멘토 목록');
+  const back = el('a', { className: 'back', href: toUrl('/mentors') }, '← 멘토 목록');
   // 멘토 찾기에서 왔으면 뒤로 가기와 같게 돌아가 필터와 결과를 되살린다. (US-1-2/AC-4)
   // 주소로 바로 들어왔으면 href대로 /mentors를 연다.
   back.addEventListener('click', (event) => {
@@ -60,7 +60,7 @@ export function mountMentorProfile(root: HTMLElement, mentor: Mentor): void {
   );
 
   // US 1-3의 멘토 선택(예약) 화면으로 간다.
-  const booking = el('a', { className: 'booking', href: bookingPath(mentor.name) }, '상담 예약하기');
+  const booking = el('a', { className: 'booking', href: toUrl(bookingPath(mentor.name)) }, '상담 예약하기');
 
   root.replaceChildren(back, el('h1', {}, '멘토 프로필'), header, careerSection(mentor), specialtiesSection(mentor), booking);
 }

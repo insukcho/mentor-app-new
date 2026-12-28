@@ -20,7 +20,7 @@ async function openSession(page: Page, saved: string[] = []) {
     }
   }, saved);
   await page.clock.setFixedTime(new Date(NOW));
-  await page.goto('/sessions/s-101');
+  await page.goto('sessions/s-101');
   await expect(page.getByRole('heading', { name: '세션 내역' })).toBeVisible();
 }
 
@@ -57,7 +57,7 @@ test('AC-2 · 다음 날에도 목표가 남는다', async ({ page }) => {
   await expect(goalItems(page)).toHaveCount(1);
 
   await page.clock.setFixedTime(new Date(NEXT_DAY));
-  await page.goto('/sessions/s-101');
+  await page.goto('sessions/s-101');
   await expect(goalItems(page).getByText(GOAL, { exact: true })).toBeVisible();
 });
 

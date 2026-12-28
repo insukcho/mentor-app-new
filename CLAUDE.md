@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `intent/_template/`: `intent.md`(문제·기대 결과·제약·범위 밖·열린 질문), `spec.md`(User Story·Given/When/Then AC·와이어프레임 연결), `plan.md`(AC→태스크 표, 태스크 하나에 커밋 하나). 템플릿 안의 HTML 주석 안내는 내용을 다 쓴 뒤 지운다.
 - 순서: intent.md → spec.md → (사람이 spec 승인) → plan.md → 구현. plan.md는 spec.md가 승인된 뒤에만 쓴다.
 - `mock-data-dev.md`: 개발용 목 데이터(멘토 9명과 스토리별 fixture)와 AC→데이터 연결표가 있다. 기존 필드(`name`, `title`, `bigTech`, `years`, `country`, `utc`)의 값과 순서를 바꾸지 않는다. US 1-1 기대 결과(Mina, Hana)와 시차 계산이 바뀌지 않게 하려는 것이다. 시각은 서울(`+09:00`)로 적고 저장·비교는 UTC로 한다. 인수 테스트는 fixture에 적힌 `now`로 시계를 고정한다.
-- `src/`: 앱 코드다. `src/data/`에 목 데이터를, `src/<도메인>/`에 DOM과 분리한 로직을, `src/pages/`에 화면을 둔다. `src/router.ts`가 History API로 `/mentors`(멘토 찾기), `/mentors/<이름>`(프로필), `/mentors/<이름>/booking`(멘토 선택), `/bookings/<id>`(예약 요청 완료)를 나눈다. 서버가 없으므로 예약 요청은 localStorage(`mentoring.bookings`)에 저장한다.
+- `src/`: 앱 코드다. `src/data/`에 목 데이터를, `src/<도메인>/`에 DOM과 분리한 로직을, `src/pages/`에 화면을 둔다. `src/router.ts`가 History API로 `/mentors`(멘토 찾기), `/mentors/<이름>`(프로필), `/mentors/<이름>/booking`(멘토 선택), `/bookings/<id>`(예약 요청 완료)를 나눈다. 코드에서는 이 경로를 그대로 쓰고, 링크의 `href`에는 `toUrl()`로 배포 하위 경로(`/mentor-app-new`)를 붙인다. 서버가 없으므로 예약 요청은 localStorage(`mentoring.bookings`)에 저장한다.
 - `tests/e2e/US-n-m.spec.ts`: 스토리별 Playwright 인수 테스트를 둔다.
 - `tests/unit/`: 단위 테스트(`*.test.ts`)는 모두 여기에 둔다. `src/` 옆에 두지 않는다.
 - `docs/adr/`: 저장소 전체에 걸친 결정을 ADR로 둔다. 스택은 `docs/adr/0001-frontend-stack.md`(Vite + 바닐라 TypeScript)를 따른다. 스택을 바꾸려면 새 ADR을 먼저 쓰고 확인받는다.
@@ -58,12 +58,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 명령
 
 - `npm run check:ac`: `scripts/check-ac.mjs`가 모든 spec.md의 `### AC-k`마다 `tests/`에 `// AC: US-n-m/AC-k` 주석이 있는지 확인한다.
-- `npm run dev`: Vite 개발 서버를 `http://localhost:3000`에 띄운다. 멘토 찾기 화면은 `/mentors`다.
+- `npm run dev`: Vite 개발 서버를 `http://localhost:3000/mentor-app-new/`에 띄운다. 멘토 찾기 화면은 `/mentor-app-new/mentors`다.
 - `npm test`: 단위 테스트(`vitest run`)를 실행한 뒤 인수 테스트(`playwright test`)를 실행한다. 처음에는 `npx playwright install chromium`으로 브라우저를 설치한다.
 - `npm run test:unit` · `npm run test:e2e`: 단위 테스트와 인수 테스트를 따로 실행한다.
 - `npm run typecheck`: `tsc`로 타입을 검사한다.
 - `npm run lint`: ESLint로 `src/`와 `tests/`를 검사한다. 오류가 나오면 규칙을 끄지 않고 코드를 고친다.
 - `npm run check`: `check:ac` → `typecheck` → `lint` → `test` 순서로 실행한다. 앞 단계가 실패하면 멈춘다.
 - 인수 테스트 하나만 실행: `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1"`
-- 인수 테스트는 `playwright.config.ts`의 `webServer`가 개발 서버를 직접 띄운다. `BASE_URL`을 주면 개발 서버를 띄우지 않고 그 주소의 앱을 테스트한다.
+- 인수 테스트는 `playwright.config.ts`의 `webServer`가 앱을 빌드하고 `scripts/serve-pages.mjs`로 4173번 포트에 띄워 실행한다. 이 서버는 GitHub Pages처럼 없는 경로에 `404.html`을 준다. `BASE_URL`을 주면 서버를 띄우지 않고 그 주소의 앱을 테스트한다. `BASE_URL`은 `http://localhost:<포트>/mentor-app-new/`처럼 `/`로 끝낸다.
+- 인수 테스트는 `page.goto('mentors')`처럼 `/`로 시작하지 않는 상대 경로로 연다. `/`로 시작하면 하위 경로가 빠진다.
 - 인수 테스트는 마크업에 묶이지 않도록 라벨(`getByLabel('경력')` 같은 네이티브 `<select>`), 버튼 이름, 화면 문구, `data-testid`(`mentor-card`, `filter-summary`)로 요소를 찾는다.
