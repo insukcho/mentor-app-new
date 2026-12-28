@@ -31,7 +31,7 @@ async function expectAllNineMentors(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/mentors');
+  await page.goto('mentors');
 });
 
 // AC: US-1-1/AC-1

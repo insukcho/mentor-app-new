@@ -63,7 +63,7 @@ async function expectDays(page: Page, selected: string[]) {
 
 // AC: US-2-3/AC-1
 test('AC-1 · 실행 목표 알림: 수요일 21:30이 되면 남은 목표 3개를 배너로 안내한다', async ({ page }) => {
-  await open(page, { now: '2026-12-16T21:29', path: '/home', plan: periodPlan, setting: settings });
+  await open(page, { now: '2026-12-16T21:29', path: 'home', plan: periodPlan, setting: settings });
   await expect(banner(page)).toHaveCount(0);
 
   await page.clock.runFor('01:05');
@@ -74,7 +74,7 @@ test('AC-1 · 실행 목표 알림: 수요일 21:30이 되면 남은 목표 3개
 
 // AC: US-2-3/AC-2
 test('AC-2 · 요일과 시간 바꾸기: 바꾼 요일과 시간이 미리보기에 보이고 새로 고침해도 남는다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: actionPlan });
   await day(page, '화').click();
   await day(page, '목').click();
   await time(page).fill('09:00');
@@ -89,7 +89,7 @@ test('AC-2 · 요일과 시간 바꾸기: 바꾼 요일과 시간이 미리보�
 
 // AC: US-2-3/AC-3
 test('AC-3 · 기본 알림 설정 확인: 홈에서 열면 평일 08:30과 미리보기가 보인다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:00', path: '/home', plan: actionPlan });
+  await open(page, { now: '2026-12-07T08:00', path: 'home', plan: actionPlan });
   await page.getByRole('link', { name: '알림 설정' }).click();
 
   await expect(page).toHaveURL(/\/reminders$/);
@@ -105,7 +105,7 @@ test('AC-3 · 기본 알림 설정 확인: 홈에서 열면 평일 08:30과 미�
 
 // AC: US-2-3/AC-4
 test('AC-4 · 알림에서 액션 플랜으로 이동: 배너를 탭하면 홈이 열리고 배너가 사라진다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:30', path: '/mentors', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:30', path: 'mentors', plan: actionPlan, setting: reminderSetting });
   await banner(page).click();
 
   await expect(page).toHaveURL(/\/home$/);
@@ -115,7 +115,7 @@ test('AC-4 · 알림에서 액션 플랜으로 이동: 배너를 탭하면 홈�
 
 // AC: US-2-3/AC-5
 test('AC-5 · 미완료 목표가 없으면 알림 없음: 08:30이 되어도 배너가 보이지 않는다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: donePlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: donePlan, setting: reminderSetting });
   await expect(heading(page)).toBeVisible();
 
   await page.clock.runFor('31:00');
@@ -125,7 +125,7 @@ test('AC-5 · 미완료 목표가 없으면 알림 없음: 08:30이 되어도 �
 
 // AC: US-2-3/AC-6
 test('AC-6 · 고르지 않은 요일에는 알림 없음: 화요일 08:30이 되어도 배너가 보이지 않는다', async ({ page }) => {
-  await open(page, { now: '2026-12-08T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-08T08:00', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   await expect(heading(page)).toBeVisible();
 
   await page.clock.runFor('31:00');
@@ -135,7 +135,7 @@ test('AC-6 · 고르지 않은 요일에는 알림 없음: 화요일 08:30이 �
 
 // AC: US-2-3/AC-7
 test('AC-7 · 놓친 알림을 같은 날 한 번 받기: 09:10에 열면 보이고 새로 고침하면 보이지 않는다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T09:10', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T09:10', path: 'home', plan: actionPlan, setting: reminderSetting });
   await expect(banner(page)).toContainText('멘토링 · 월 08:30');
   await expect(banner(page)).toContainText('오늘 실천할 멘토링 목표가 1개 남아 있어요!');
 
@@ -148,7 +148,7 @@ test('AC-7 · 놓친 알림을 같은 날 한 번 받기: 09:10에 열면 보이
 // AC: US-2-3/AC-8
 test('AC-8 · 이미 지난 시각으로 바꾸면 다음 알림부터 받기: 오늘은 배너가 보이지 않는다', async ({ page }) => {
   const setting = { ...reminderSetting, time: '09:30' };
-  await open(page, { now: '2026-12-07T09:00', path: '/reminders', plan: actionPlan, setting });
+  await open(page, { now: '2026-12-07T09:00', path: 'reminders', plan: actionPlan, setting });
   await time(page).fill('08:30');
 
   await expect(preview(page)).toContainText('멘토링 · 수 08:30');
@@ -163,7 +163,7 @@ test('AC-8 · 이미 지난 시각으로 바꾸면 다음 알림부터 받기: �
 
 // AC: US-2-3/AC-9
 test('AC-9 · 보낼 알림이 없는 미리보기: 요일을 모두 풀면 카드 대신 안내가 보인다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   for (const name of reminderSetting.days) await day(page, name).click();
 
   await expectDays(page, []);
@@ -173,7 +173,7 @@ test('AC-9 · 보낼 알림이 없는 미리보기: 요일을 모두 풀면 카�
 
 // AC: US-2-3/AC-9
 test('AC-9 · 보낼 알림이 없는 미리보기: 오늘의 목표를 모두 완료했으면 같은 안내가 보인다', async ({ page }) => {
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: donePlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: donePlan, setting: reminderSetting });
 
   await expect(preview(page).getByText('보낼 알림이 없습니다.')).toBeVisible();
   await expect(preview(page).getByText('탭하면 액션 플랜 화면으로 이동')).toHaveCount(0);
@@ -181,7 +181,7 @@ test('AC-9 · 보낼 알림이 없는 미리보기: 오늘의 목표를 모두 �
 
 // AC: US-2-3/AC-10
 test('AC-10 · 기간 안의 목표를 홈에서 보기: 오늘이 기간 안인 목표만 오늘의 목표에 보인다', async ({ page }) => {
-  await open(page, { now: '2026-12-16T21:00', path: '/home', plan: periodPlan, setting: settings });
+  await open(page, { now: '2026-12-16T21:00', path: 'home', plan: periodPlan, setting: settings });
   const checkboxes = (name: string) => page.getByRole('region', { name }).getByRole('checkbox');
 
   await expect(checkboxes('오늘의 목표')).toHaveCount(5);
@@ -201,7 +201,7 @@ test.describe('알림 배너의 지금 동작', () => {
   const everyDay = ['월', '화', '수', '목', '금', '토', '일'];
 
   test('배너가 보이는 동안 목표를 완료하면 개수를 맞추고, 모두 완료하면 닫고 그날은 다시 띄우지 않는다', async ({ page }) => {
-    await open(page, { now: '2026-12-16T21:30', path: '/home', plan: periodPlan, setting: settings });
+    await open(page, { now: '2026-12-16T21:30', path: 'home', plan: periodPlan, setting: settings });
     await expect(banner(page)).toContainText('3개 남아 있어요!');
 
     await goal(page, 'DDIA 3장').click();
@@ -220,7 +220,7 @@ test.describe('알림 배너의 지금 동작', () => {
   });
 
   test('알림 시각에 남은 목표가 없었으면 그 뒤에 목표가 생겨도 그날은 띄우지 않는다', async ({ page }) => {
-    await open(page, { now: '2026-12-07T08:30', path: '/home', plan: donePlan, setting: reminderSetting });
+    await open(page, { now: '2026-12-07T08:30', path: 'home', plan: donePlan, setting: reminderSetting });
     await goal(page, REVIEW).click();
     await expect(goal(page, REVIEW)).not.toBeChecked();
 
@@ -229,7 +229,7 @@ test.describe('알림 배너의 지금 동작', () => {
   });
 
   test('서울 날짜가 바뀌면 남은 목표가 있어도 배너를 닫는다', async ({ page }) => {
-    await open(page, { now: '2026-12-07T23:58', path: '/home', plan: actionPlan, setting: reminderSetting });
+    await open(page, { now: '2026-12-07T23:58', path: 'home', plan: actionPlan, setting: reminderSetting });
     await page.clock.runFor('01:00');
     await expect(banner(page)).toContainText('멘토링 · 월 08:30');
 
@@ -239,7 +239,7 @@ test.describe('알림 배너의 지금 동작', () => {
 
   test('날이 바뀌는 순간이 다음 알림 시각이면 그날의 배너로 바꾼다', async ({ page }) => {
     const setting = { days: everyDay, time: '00:00' };
-    await open(page, { now: '2026-12-07T23:59', path: '/home', plan: actionPlan, setting });
+    await open(page, { now: '2026-12-07T23:59', path: 'home', plan: actionPlan, setting });
     await expect(banner(page)).toContainText('멘토링 · 월 00:00');
 
     await page.clock.runFor('01:05');
@@ -247,7 +247,7 @@ test.describe('알림 배너의 지금 동작', () => {
   });
 
   test('배너를 탭하면 그날은 다시 띄우지 않고, 앱을 계속 열어 두면 다음 알림 날에 띄운다', async ({ page }) => {
-    await open(page, { now: '2026-12-07T08:30', path: '/mentors', plan: actionPlan, setting: reminderSetting });
+    await open(page, { now: '2026-12-07T08:30', path: 'mentors', plan: actionPlan, setting: reminderSetting });
     await banner(page).click();
     await page.clock.runFor('01:00');
     await expect(banner(page)).toHaveCount(0);
@@ -257,7 +257,7 @@ test.describe('알림 배너의 지금 동작', () => {
   });
 
   test('배너가 보이는 동안 알림 시간을 바꿔도 배너의 시각은 그대로고 그날은 다시 띄우지 않는다', async ({ page }) => {
-    await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+    await open(page, { now: '2026-12-07T08:30', path: 'reminders', plan: actionPlan, setting: reminderSetting });
     await expect(banner(page)).toContainText('멘토링 · 월 08:30');
 
     await time(page).fill('08:32');
@@ -267,7 +267,7 @@ test.describe('알림 배너의 지금 동작', () => {
   });
 
   test('바뀐 것이 없으면 배너를 다시 그리지 않아 포커스가 남는다', async ({ page }) => {
-    await open(page, { now: '2026-12-07T08:30', path: '/home', plan: actionPlan, setting: reminderSetting });
+    await open(page, { now: '2026-12-07T08:30', path: 'home', plan: actionPlan, setting: reminderSetting });
     await banner(page).focus();
 
     await page.clock.runFor('00:05');
@@ -322,7 +322,7 @@ const DENIED = '브라우저 설정에서 알림을 허용해야 받을 수 있�
 // AC: US-2-3/AC-11
 test('AC-11 · 브라우저 알림 켜기: 버튼을 탭해 허용하면 켜져 있다는 문구가 보인다', async ({ page }) => {
   await fakeNotifications(page, 'default', 'granted');
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   await expect(enable(page)).toBeVisible();
   expect(await permissionRequests(page)).toBe(0);
 
@@ -336,7 +336,7 @@ test('AC-11 · 브라우저 알림 켜기: 버튼을 탭해 허용하면 켜져 
 // AC: US-2-3/AC-12
 test('AC-12 · 브라우저 알림 권한을 거부함: 안내가 보이고 08:30에 알림 배너만 보인다', async ({ page }) => {
   await fakeNotifications(page, 'default', 'denied');
-  await open(page, { now: '2026-12-07T08:00', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   await enable(page).click();
 
   await expect(page.getByText(DENIED)).toBeVisible();
@@ -350,7 +350,7 @@ test('AC-12 · 브라우저 알림 권한을 거부함: 안내가 보이고 08:3
 // AC: US-2-3/AC-12
 test('AC-12 · 브라우저 알림을 지원하지 않는 브라우저: 버튼과 문구 없이 알림 배너만 보인다', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(window, 'Notification'));
-  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:30', path: 'reminders', plan: actionPlan, setting: reminderSetting });
 
   expect(await page.evaluate(() => 'Notification' in window)).toBe(false);
   await expect(banner(page)).toHaveCount(1);
@@ -362,7 +362,7 @@ test('AC-12 · 브라우저 알림을 지원하지 않는 브라우저: 버튼�
 // AC: US-2-3/AC-13
 test('AC-13 · 브라우저 알림 받기: 08:30이 되면 알림 배너와 함께 한 번 뜬다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T08:00', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:00', path: 'home', plan: actionPlan, setting: reminderSetting });
   expect(await notifications(page)).toEqual([]);
 
   await page.clock.runFor('31:00');
@@ -378,9 +378,9 @@ test('AC-13 · 브라우저 알림 받기: 08:30이 되면 알림 배너와 함�
 // AC: US-2-3/AC-13
 test('AC-13 · 브라우저 알림 받기: 알림 배너가 뜨지 않으면 브라우저 알림도 뜨지 않는다', async ({ page, context }) => {
   const missed: Setup[] = [
-    { now: '2026-12-07T08:00', path: '/home', plan: donePlan, setting: reminderSetting },
-    { now: '2026-12-08T08:00', path: '/home', plan: actionPlan, setting: reminderSetting },
-    { now: '2026-12-07T09:00', path: '/home', plan: actionPlan, setting: { ...reminderSetting, savedAt: '2026-12-07T00:00:00.000Z' } },
+    { now: '2026-12-07T08:00', path: 'home', plan: donePlan, setting: reminderSetting },
+    { now: '2026-12-08T08:00', path: 'home', plan: actionPlan, setting: reminderSetting },
+    { now: '2026-12-07T09:00', path: 'home', plan: actionPlan, setting: { ...reminderSetting, savedAt: '2026-12-07T00:00:00.000Z' } },
   ];
   await page.close();
   for (const setup of missed) {
@@ -401,7 +401,7 @@ test('AC-13 · 브라우저 알림 받기: 알림 배너가 뜨지 않으면 브
 // AC: US-2-3/AC-13
 test('AC-13 · 브라우저 알림 받기: 새로 고침하면 같은 날 다시 뜨지 않는다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T09:10', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T09:10', path: 'home', plan: actionPlan, setting: reminderSetting });
   expect(await openNotifications(page)).toBe(1);
 
   await page.reload();
@@ -413,7 +413,7 @@ test('AC-13 · 브라우저 알림 받기: 새로 고침하면 같은 날 다시
 // AC: US-2-3/AC-13
 test('AC-13 · 브라우저 알림 받기: 목표를 모두 완료하면 브라우저 알림도 닫힌다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T08:30', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:30', path: 'home', plan: actionPlan, setting: reminderSetting });
   expect(await openNotifications(page)).toBe(1);
 
   await page.getByRole('checkbox', { name: REVIEW }).click();
@@ -425,7 +425,7 @@ test('AC-13 · 브라우저 알림 받기: 목표를 모두 완료하면 브라�
 // AC: US-2-3/AC-13
 test('AC-13 · 브라우저 알림 받기: 날이 바뀌면 브라우저 알림도 닫힌다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T23:58', path: '/home', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T23:58', path: 'home', plan: actionPlan, setting: reminderSetting });
   expect(await openNotifications(page)).toBe(1);
 
   await page.clock.runFor('02:05');
@@ -436,7 +436,7 @@ test('AC-13 · 브라우저 알림 받기: 날이 바뀌면 브라우저 알림�
 // AC: US-2-3/AC-14
 test('AC-14 · 알림 하나를 탭하면 둘 다 닫기: 브라우저 알림을 탭하면 앱 탭이 앞으로 나오고 홈이 열린다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:30', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   await expect(banner(page)).toHaveCount(1);
   expect(await openNotifications(page)).toBe(1);
 
@@ -451,7 +451,7 @@ test('AC-14 · 알림 하나를 탭하면 둘 다 닫기: 브라우저 알림을
 // AC: US-2-3/AC-14
 test('AC-14 · 알림 하나를 탭하면 둘 다 닫기: 알림 배너를 탭해도 홈이 열리고 브라우저 알림이 닫힌다', async ({ page }) => {
   await fakeNotifications(page, 'granted');
-  await open(page, { now: '2026-12-07T08:30', path: '/reminders', plan: actionPlan, setting: reminderSetting });
+  await open(page, { now: '2026-12-07T08:30', path: 'reminders', plan: actionPlan, setting: reminderSetting });
   expect(await openNotifications(page)).toBe(1);
 
   await banner(page).click();

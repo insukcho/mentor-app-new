@@ -22,7 +22,7 @@ import { createReminderScheduler } from './reminder/scheduler';
 import { createReminderStore } from './reminder/store';
 import { readEndedPlan } from './retro/ended-plan';
 import { createRetroStore } from './retro/store';
-import { bookingCompletePath, matchRoute, navigate, redirect, startRouter } from './router';
+import { bookingCompletePath, matchRoute, navigate, redirect, startRouter, toPath } from './router';
 
 const root = document.querySelector<HTMLElement>('#app')!;
 const bookings = createBookingStore(localStorage);
@@ -35,7 +35,7 @@ const reminderState = () => ({ settings: reminders.get(), checkedOn: reminders.c
 const remainingGoals = (now: Date) => remainingToday(actionPlans.get(), now);
 
 function render(): void {
-  const route = matchRoute(location.pathname);
+  const route = matchRoute(toPath(location.pathname) ?? '/');
   if (route.name === 'profile' || route.name === 'booking') {
     const mentor = mentors.find((m) => m.name === route.mentorName);
     // 목록에 없는 이름이면 멘토 찾기로 보낸다. (US 1-2 · US 1-3 plan.md 결정)

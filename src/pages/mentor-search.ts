@@ -1,5 +1,5 @@
 import { CHRIS_UTC, type Mentor } from '../data/mentors';
-import { profilePath } from '../router';
+import { profilePath, toUrl } from '../router';
 import { el } from '../dom';
 import { ALL_FILTERS, countryName, filterMentors, filterOptions, type Filters } from '../mentors/filter';
 import { filtersFromQuery, filtersToQuery } from '../mentors/filter-query';
@@ -18,7 +18,7 @@ const ALL = '';
 function mentorCard(mentor: Mentor): HTMLElement {
   const link = el(
     'a',
-    { className: 'mentor-card', href: profilePath(mentor.name) },
+    { className: 'mentor-card', href: toUrl(profilePath(mentor.name)) },
     el('p', { className: 'mentor-card__head' }, el('strong', {}, mentor.name), ` · ${mentor.title}`),
     el('p', { className: 'mentor-card__meta' }, cardMeta(mentor, CHRIS_UTC)),
   );
@@ -51,7 +51,7 @@ export function mountMentorSearch(root: HTMLElement, list: Mentor[]): void {
 
   /** 적용한 필터를 history에 새 항목을 만들지 않고 URL 쿼리에 남긴다. */
   const saveToUrl = (): void => {
-    history.replaceState(history.state, '', `/mentors${filtersToQuery(state.applied)}`);
+    history.replaceState(history.state, '', toUrl(`/mentors${filtersToQuery(state.applied)}`));
   };
 
   const selects = fields.map((field) => {

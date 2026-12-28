@@ -64,12 +64,12 @@ const concern = (page: Page) => page.getByLabel('가장 해결하고 싶은 커�
 const questionnaireShare = (page: Page) => page.getByRole('button', { name: '멘토에게 공유하기' });
 
 async function openRetro(page: Page) {
-  await page.goto('/retro');
+  await page.goto('retro');
   await expect(heading(page, '성장 회고')).toBeVisible();
 }
 
 async function openQuestionnaire(page: Page, bookingId = 'b-201') {
-  await page.goto(`/bookings/${bookingId}/questionnaire`);
+  await page.goto(`bookings/${bookingId}/questionnaire`);
   await expect(heading(page, '사전 질문지')).toBeVisible();
 }
 
@@ -93,7 +93,7 @@ async function fillQuestionnaire(page: Page) {
 // AC: US-2-4/AC-1
 test('AC-1 · 최종 달성률 확인: 홈에서 [성장 회고]를 탭하면 80%와 빈 회고가 보인다', async ({ page }) => {
   await seed(page, { ...PLAN, 'mentoring.actionPlan': actionPlan });
-  await page.goto('/home');
+  await page.goto('home');
   await retroLink(page).click();
 
   await expect(page).toHaveURL(/\/retro$/);
@@ -179,7 +179,7 @@ test('AC-5 · 공유한 뒤 고쳐 다시 공유: 다시 공유해야 질문지�
 // AC: US-2-4/AC-6
 test('AC-6 · 기간이 끝나지 않으면 회고를 열지 않음: 23:59부터 열 수 있다', async ({ page }) => {
   await seed(page, { ...PLAN, 'mentoring.actionPlan': actionPlan }, BEFORE_END);
-  await page.goto('/retro');
+  await page.goto('retro');
   await expect(page).toHaveURL(/\/home$/);
   await expect(heading(page, '홈')).toBeVisible();
   await expect(retroLink(page)).toHaveCount(0);
@@ -191,7 +191,7 @@ test('AC-6 · 기간이 끝나지 않으면 회고를 열지 않음: 23:59부터
   await expect(page).toHaveURL(/\/retro$/);
 
   await page.evaluate(() => localStorage.removeItem('mentoring.endedPlan'));
-  await page.goto('/retro');
+  await page.goto('retro');
   await expect(page).toHaveURL(/\/home$/);
   await expect(heading(page, '홈')).toBeVisible();
   await expect(retroLink(page)).toHaveCount(0);

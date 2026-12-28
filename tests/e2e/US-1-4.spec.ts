@@ -30,7 +30,7 @@ async function openQuestionnaire(page: Page, now = NOW, shared = false) {
     { booking, shared, questionnaire, now: '2026-12-07T19:00:00+09:00' },
   );
   await page.clock.setFixedTime(new Date(now));
-  await page.goto('/bookings/b-201/questionnaire');
+  await page.goto('bookings/b-201/questionnaire');
   await expect(page.getByRole('heading', { name: '사전 질문지' })).toBeVisible();
 }
 
