@@ -1,4 +1,7 @@
 import type { Mentor } from '../data/mentors';
+import { timeDiff } from './timezone';
+
+export { timeDiff };
 
 /** 필터 값. null은 "전체"이고, "전체"인 필터는 거르지 않는다. */
 export type Filters = {
@@ -30,11 +33,6 @@ const COUNTRY_NAMES: Record<string, string> = {
 /** 국가 코드를 한글 이름으로 바꾼다. 모르는 코드는 코드 그대로 돌려준다. */
 export function countryName(code: string): string {
   return COUNTRY_NAMES[code] ?? code;
-}
-
-/** 멘토와 크리스의 시차(시간, 절댓값) */
-export function timeDiff(mentor: Mentor, userUtc: number): number {
-  return Math.abs(mentor.utc - userUtc);
 }
 
 /** 필터마다 "전체"를 뺀 선택지를 데이터에서 뽑는다. */
