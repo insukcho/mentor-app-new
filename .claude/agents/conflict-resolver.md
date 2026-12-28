@@ -26,7 +26,7 @@ tools: Read, Edit, Bash, Grep, Glob
 5. **검증한다.** 서로 독립된 검사는 동시에 실행한다.
    - 충돌 파일에 `<<<<<<<`, `=======`, `>>>>>>>`가 남지 않았는지 확인한다.
    - `npm run typecheck`, `npm run test:unit`, `npm run check:ac`, `npx playwright test --fully-parallel --workers=4`를 실행한다.
-   - 인수 테스트 전에 `lsof -nP -iTCP:3000 -sTCP:LISTEN`으로 3000번 포트를 확인한다. 이미 쓰는 서버가 있으면 다른 작업 폴더의 앱을 테스트할 수 있으므로, 서버를 끄지 말고 `npx vite --port <빈 포트>`로 직접 띄운 뒤 `BASE_URL`로 테스트한다. 직접 띄운 서버만 끈다.
+   - 인수 테스트 전에 `lsof -nP -iTCP:4173 -sTCP:LISTEN`으로 4173번 포트를 확인한다. 이미 쓰는 서버가 있으면 인수 테스트가 시작하지 못하므로, 서버를 끄지 말고 `npm run build && node scripts/serve-pages.mjs <빈 포트>`로 직접 띄운 뒤 `BASE_URL=http://localhost:<빈 포트>/mentor-app-new/`로 테스트한다. 직접 띄운 서버만 끈다.
    - 실패하면 merge 때문에 생긴 문제만 고친다. 원인이 다르면 고치지 않고 보고한다.
 
 ## 보고
