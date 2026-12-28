@@ -63,7 +63,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test:unit` · `npm run test:e2e`: 단위 테스트와 인수 테스트를 따로 실행한다.
 - `npm run typecheck`: `tsc`로 타입을 검사한다.
 - `npm run lint`: ESLint로 `src/`와 `tests/`를 검사한다. 오류가 나오면 규칙을 끄지 않고 코드를 고친다.
-- `npm run check`: `check:ac` → `lint` → `test` 순서로 실행한다. 앞 단계가 실패하면 멈춘다.
+- `npm run check`: `check:ac` → `typecheck` → `lint` → `test` 순서로 실행한다. 앞 단계가 실패하면 멈춘다.
 - 인수 테스트 하나만 실행: `npx playwright test tests/e2e/US-1-1.spec.ts -g "AC-1"`
 - 인수 테스트는 `playwright.config.ts`의 `webServer`가 개발 서버를 직접 띄운다. `BASE_URL`을 주면 개발 서버를 띄우지 않고 그 주소의 앱을 테스트한다.
 - 인수 테스트는 마크업에 묶이지 않도록 라벨(`getByLabel('경력')` 같은 네이티브 `<select>`), 버튼 이름, 화면 문구, `data-testid`(`mentor-card`, `filter-summary`)로 요소를 찾는다.

@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # 로컬과 같은 순서(check:ac → lint → test)로 검사한다.
+      # 로컬과 같은 순서(check:ac → typecheck → lint → test)로 검사한다.
       - run: npm run check
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run build
