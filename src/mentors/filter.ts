@@ -52,6 +52,6 @@ export function filterMentors(list: Mentor[], filters: Filters, userUtc: number)
       (filters.years === null || m.years >= filters.years) &&
       (filters.bigTech === null || m.bigTech === filters.bigTech) &&
       (filters.country === null || m.country === filters.country) &&
-      (filters.timezone === null || timeDiff(m, userUtc) <= filters.timezone),
+      (filters.timezone === null || (m.utc <= userUtc && timeDiff(m, userUtc) <= filters.timezone)),
   );
 }
