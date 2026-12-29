@@ -49,6 +49,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `status`, `diff`, `log`, `show`처럼 형상을 바꾸지 않는 조회 명령은 허락 없이 실행한다.
 - 커밋한 뒤에는 커밋 해시와 바뀐 내용을 사용자에게 알리고, plan.md의 태스크 상태에 커밋 해시를 적는다.
 
+## 이슈와 PR
+
+- 모든 PR에는 근거 이슈가 있어야 한다.
+- 이슈가 없으면 초안을 보여주고, 허락받은 뒤 만든다.
+- PR 본문에 `Closes #번호`를 적는다.
+- 오타 같은 사소한 수정은 예외로 한다.
+
 ## Definition of Done (구현 시)
 
 - 요청이나 이슈에 명시된 인수 조건을 모두 충족한다.
