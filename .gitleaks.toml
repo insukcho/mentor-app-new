@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "db-connection-string"
+description = "DB 접속 문자열에 적힌 비밀번호"
+regex = '''(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?)://[^\s:'"/]+:([^\s@'"]+)@'''
+keywords = ["postgres", "mysql", "mongodb"]
