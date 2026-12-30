@@ -49,6 +49,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `status`, `diff`, `log`, `show`처럼 형상을 바꾸지 않는 조회 명령은 허락 없이 실행한다.
 - 커밋한 뒤에는 커밋 해시와 바뀐 내용을 사용자에게 알리고, plan.md의 태스크 상태에 커밋 해시를 적는다.
 
+## Secrets
+
+- 비밀번호와 인증키를 코드에 쓰지 않는다.
+- 환경 변수 누락은 고치지 말고 보고한다.
+- `--no-verify`를 쓰지 않는다.
+
 ## Definition of Done (구현 시)
 
 - 요청이나 이슈에 명시된 인수 조건을 모두 충족한다.
